@@ -99,6 +99,11 @@ export class ParticleSphere {
     this.attribute.needsUpdate = true;
   }
 
+  /** Обновляет цвет точек при смене темы. */
+  setColor(color: string): void {
+    (this.object.material as THREE.PointsMaterial).color.set(color);
+  }
+
   dispose(): void {
     this.object.geometry.dispose();
     (this.object.material as THREE.Material).dispose();

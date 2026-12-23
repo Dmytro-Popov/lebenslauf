@@ -55,8 +55,21 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
         aria-hidden
         className="mx-auto aspect-square w-full max-w-[420px] md:max-w-[580px] lg:max-w-[720px]"
       />
-      <p className="mt-2 min-h-6 text-center text-sm text-muted-foreground" aria-live="polite">
-        {active ? active : "Technologien, mit denen ich arbeite"}
+
+      {/* Recessed readout pill */}
+      <p
+        className="surface-inset mt-2 inline-flex min-h-9 items-center gap-2.5 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:text-sm"
+        aria-live="polite"
+      >
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 shrink-0 rounded-full ${
+            active ? "glow-dot" : "bg-muted-foreground/45"
+          }`}
+        />
+        <span className={active ? "font-mono text-foreground" : ""}>
+          {active ? active : "Technologien, mit denen ich arbeite"}
+        </span>
       </p>
     </div>
   );

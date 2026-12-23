@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SkillSphere } from "@/components/SkillSphere";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,6 +47,13 @@ function Index() {
       tags: ["Web-App", "Frontend", "REST-API", "Interactive UI"],
       href: "https://poke-arena-battle.netlify.app/",
     },
+  ];
+
+  const quickFacts = [
+    { label: "Standort", value: "Hamburg", note: "Deutschland" },
+    { label: "Abschluss", value: "IHK", note: "Fachinformatiker · 01/2026" },
+    { label: "Fokus", value: "Full-Stack", note: "React · TS · GenAI" },
+    { label: "Agilität", value: "Scrum", note: "EXIN Master · 10/2024" },
   ];
 
   const career = [
@@ -151,11 +159,11 @@ function Index() {
   ];
 
   const languages = [
-    { name: "Ukrainisch", level: "Muttersprache" },
-    { name: "Russisch", level: "C2" },
-    { name: "Deutsch", level: "B2" },
-    { name: "Englisch", level: "B1" },
-    { name: "Bulgarisch", level: "B1" },
+    { name: "Ukrainisch", level: "Muttersprache", percent: 100 },
+    { name: "Russisch", level: "C2", percent: 95 },
+    { name: "Deutsch", level: "B2", percent: 75 },
+    { name: "Englisch", level: "B1", percent: 58 },
+    { name: "Bulgarisch", level: "B1", percent: 55 },
   ];
 
   const details = [
@@ -163,159 +171,229 @@ function Index() {
     { label: "Führerschein", value: "Klasse B" },
   ];
 
+  const navItems = [
+    { href: "#ueber", label: "Über mich" },
+    { href: "#projekte", label: "Projekte" },
+    { href: "#werdegang", label: "Werdegang" },
+    { href: "#skills", label: "Skills" },
+    { href: "#zertifikate", label: "Zertifikate" },
+    { href: "#kontakt", label: "Kontakt" },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-        <nav className="mx-auto flex w-[90%] max-w-[1800px] items-center justify-between px-6 py-4">
-          <a href="#top" className="font-semibold tracking-tight">
-            Dmytro <span className="text-muted-foreground">Popov</span>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+        <nav className="mx-auto flex w-[92%] max-w-[1600px] items-center justify-between gap-4 px-2 py-3.5 sm:px-6">
+          <a
+            href="#top"
+            className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight sm:text-base"
+          >
+            <span aria-hidden="true" className="glow-dot h-2.5 w-2.5 rounded-full" />
+            <span>
+              Dmytro <span className="text-muted-foreground">Popov</span>
+            </span>
           </a>
-          <div className="hidden gap-8 text-sm text-muted-foreground md:flex">
-            <a href="#ueber" className="hover:text-foreground">
-              Über mich
-            </a>
-            <a href="#projekte" className="hover:text-foreground">
-              Projekte
-            </a>
-            <a href="#werdegang" className="hover:text-foreground">
-              Werdegang
-            </a>
-            <a href="#skills" className="hover:text-foreground">
-              Skills
-            </a>
-            <a href="#zertifikate" className="hover:text-foreground">
-              Zertifikate
-            </a>
-            <a href="#kontakt" className="hover:text-foreground">
-              Kontakt
+
+          <div className="surface-inset hidden items-center gap-1 rounded-full p-1.5 lg:flex">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color] duration-150 hover:bg-card hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <a
+              href="mailto:dmytro.ppv.23@gmail.com"
+              className="btn-accent rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap sm:px-5 sm:text-sm"
+            >
+              E-Mail schreiben
             </a>
           </div>
-          <a
-            href="mailto:dmytro.ppv.23@gmail.com"
-            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            E-Mail schreiben
-          </a>
         </nav>
       </header>
 
-      {/* Hero */}
-      <section id="top" className="mx-auto w-[90%] max-w-[1800px] px-6 pt-16 pb-24 md:pt-24">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <div>
-            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-muted-foreground">
-              Hamburg · Offen für neue Herausforderungen
-            </p>
-            <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-              Dmytro Popov —<br />
-              <span className="text-muted-foreground">Frontend- &amp; Full-Stack-Entwicklung.</span>
-            </h1>
-            <p className="mt-6 max-w-4xl text-lg text-muted-foreground">
-              Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf JavaScript, TypeScript,
-              React, Node.js und KI-gestützte Webanwendungen. Strukturiert, anpassungsfähig und
-              lösungsorientiert — bereit für spannende Projekte in Ihrem Team.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#kontakt"
-                className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:opacity-90"
-              >
-                Kontakt aufnehmen
-              </a>
-              <a
-                href="#projekte"
-                className="rounded-full border border-border px-6 py-3 text-sm font-medium hover:bg-secondary"
-              >
-                Projekte ansehen
-              </a>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full min-w-0">
-            <SkillSphere />
-          </div>
-        </div>
-      </section>
+      <main>
+        {/* Hero */}
+        <section
+          id="top"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-20 md:pb-24"
+        >
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl">
+                Dmytro Popov —<br />
+                <span className="text-muted-foreground">
+                  Frontend- &amp; Full-Stack-Entwicklung.
+                </span>
+              </h1>
 
-      {/* Über mich */}
-      <section id="ueber" className="border-t border-border bg-secondary/40">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Über mich</h2>
-          <p className="mt-6 max-w-4xl text-lg leading-relaxed text-muted-foreground">
-            Junior Webentwickler mit IHK-Abschluss als Fachinformatiker für Anwendungsentwicklung
-            und praktischer Erfahrung in der Webentwicklung. Ich bringe fundierte Kenntnisse in
-            JavaScript, TypeScript, React, Node.js, Express und REST-APIs sowie in der Integration
-            generativer KI-Modelle mit. Durch meine Scrum-Zertifizierungen bin ich mit agilen
-            Arbeitsweisen vertraut, arbeite proaktiv und verantwortungsbewusst und setze neue
-            Herausforderungen in einem dynamischen, innovationsgetriebenen Umfeld zielorientiert und
-            zügig um.
-          </p>
-        </div>
-      </section>
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf JavaScript,
+                TypeScript, React, Node.js und KI-gestützte Webanwendungen. Strukturiert,
+                anpassungsfähig und lösungsorientiert — bereit für spannende Projekte in Ihrem Team.
+              </p>
 
-      {/* Projekte */}
-      <section id="projekte" className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Projekte</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {projects.map((project) => (
-            <article
-              key={project.title}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-background p-6"
-            >
-              <div>
-                <p className="text-sm text-muted-foreground">{project.meta}</p>
-                <h3 className="mt-2 text-2xl font-medium tracking-tight">{project.title}</h3>
-                <p className="mt-4 leading-relaxed text-muted-foreground">{project.description}</p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="mt-8">
+              <div className="mt-8 flex flex-wrap gap-3.5">
                 <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-secondary"
+                  href="#kontakt"
+                  className="btn-accent inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
                 >
-                  Live ansehen →
+                  Kontakt aufnehmen
+                </a>
+                <a
+                  href="#projekte"
+                  className="btn-tactile inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  Projekte ansehen
                 </a>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+            </div>
 
-      {/* IT-Werdegang & Praxis */}
-      <section id="werdegang" className="border-t border-border bg-secondary/40">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
+            <div className="relative mx-auto w-full min-w-0">
+              <SkillSphere />
+            </div>
+          </div>
+        </section>
+
+        {/* Über mich & Quick Facts */}
+        <section id="ueber" className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16">
+          <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
+            <article className="surface-raised rounded-3xl p-7 sm:p-9 md:p-10">
+              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Über mich</h2>
+              <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Junior Webentwickler mit IHK-Abschluss als Fachinformatiker für
+                Anwendungsentwicklung und praktischer Erfahrung in der Webentwicklung. Ich bringe
+                fundierte Kenntnisse in JavaScript, TypeScript, React, Node.js, Express und
+                REST-APIs sowie in der Integration generativer KI-Modelle mit. Durch meine
+                Scrum-Zertifizierungen bin ich mit agilen Arbeitsweisen vertraut, arbeite proaktiv
+                und verantwortungsbewusst und setze neue Herausforderungen in einem dynamischen,
+                innovationsgetriebenen Umfeld zielorientiert und zügig um.
+              </p>
+            </article>
+
+            <div className="grid grid-cols-2 gap-4">
+              {quickFacts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="surface-raised-sm flex flex-col justify-between rounded-2xl p-5"
+                >
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                    {fact.label}
+                  </span>
+                  <div className="mt-4">
+                    <div className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                      {fact.value}
+                    </div>
+                    <p className="surface-inset mt-2 inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                      {fact.note}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Projekte */}
+        <section
+          id="projekte"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+        >
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Projekte</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {projects.map((project) => (
+              <article
+                key={project.title}
+                className="surface-raised flex flex-col justify-between rounded-3xl p-7 md:p-8"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="surface-inset inline-flex rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
+                      {project.meta}
+                    </p>
+                    <span aria-hidden="true" className="glow-dot h-2 w-2 shrink-0 rounded-full" />
+                  </div>
+                  <h3 className="mt-5 text-2xl font-semibold tracking-tight">{project.title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">
+                    {project.description}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="surface-inset rounded-full px-3 py-1 text-xs font-medium text-muted-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-8">
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-tactile inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
+                  >
+                    <span>Live ansehen</span>
+                    <span aria-hidden="true" className="text-primary">
+                      →
+                    </span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* IT-Werdegang & Praxis */}
+        <section
+          id="werdegang"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+        >
           <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             IT-Werdegang &amp; Praxis
           </h2>
-          <div className="mt-12 space-y-10">
-            {career.map((item) => (
+          <div className="mt-8 space-y-5">
+            {career.map((item, index) => (
               <article
                 key={item.role + item.period}
-                className="grid gap-6 border-t border-border pt-8 md:grid-cols-[220px_1fr]"
+                className="surface-raised grid gap-6 rounded-3xl p-6 md:grid-cols-[230px_1fr] md:p-8"
               >
-                <div className="text-sm text-muted-foreground">
-                  <div className="font-medium text-foreground">{item.period}</div>
-                  <div>{item.location}</div>
+                <div className="flex flex-col items-start gap-2.5 text-sm text-muted-foreground">
+                  <div className="surface-inset inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs tabular-nums text-foreground">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        index === 0 ? "glow-dot" : "bg-muted-foreground/45"
+                      }`}
+                    />
+                    <span>{item.period}</span>
+                  </div>
+                  <div className="pl-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {item.location}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-medium">{item.role}</h3>
-                  <p className="text-muted-foreground">{item.company}</p>
-                  <ul className="mt-4 space-y-2 text-muted-foreground">
+                <div className="min-w-0">
+                  <h3 className="text-xl font-semibold tracking-tight">{item.role}</h3>
+                  <p className="mt-1 text-sm font-medium text-primary">{item.company}</p>
+                  <ul className="mt-4 space-y-2.5 text-muted-foreground">
                     {item.points.map((point) => (
                       <li key={point} className="flex gap-3">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60" />
-                        <span>{point}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
+                            index === 0 ? "bg-primary/85" : "bg-muted-foreground/60"
+                          }`}
+                        />
+                        <span className="leading-relaxed">{point}</span>
                       </li>
                     ))}
                   </ul>
@@ -323,137 +401,203 @@ function Index() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Skills */}
-      <section id="skills" className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(skills).map(([group, items]) => (
-            <div key={group} className="rounded-2xl border border-border bg-background p-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                {group}
-              </h3>
-              <ul className="mt-4 space-y-2">
-                {items.map((item) => (
-                  <li key={item} className="text-foreground">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Zertifikate, Sprachen & Weiterer Werdegang */}
-      <section id="zertifikate" className="border-t border-border bg-secondary/40">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-          <div className="grid gap-16 lg:grid-cols-[1.35fr_1fr]">
-            <div className="space-y-12">
-              <div>
-                <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Zertifikate</h2>
-                <ul className="mt-8 space-y-3">
-                  {certificates.map((cert) => (
-                    <li key={cert} className="flex gap-3 text-muted-foreground">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60" />
-                      <span>{cert}</span>
+        {/* Skills */}
+        <section id="skills" className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Object.entries(skills).map(([group, items]) => (
+              <div key={group} className="surface-raised rounded-3xl p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {group}
+                  </h3>
+                  <span className="surface-inset inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-2 font-mono text-[11px] tabular-nums text-foreground">
+                    {String(items.length).padStart(2, "0")}
+                  </span>
+                </div>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {items.map((item) => (
+                    <li
+                      key={item}
+                      className="surface-inset rounded-xl px-3 py-1.5 text-sm text-foreground/90"
+                    >
+                      {item}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div>
+            ))}
+          </div>
+        </section>
+
+        {/* Zertifikate, Sprachen & Weiterer Werdegang */}
+        <section
+          id="zertifikate"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+        >
+          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+            <div className="space-y-6">
+              <div className="surface-raised rounded-3xl p-7 md:p-8">
+                <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Zertifikate</h2>
+                <ul className="mt-6 space-y-3.5">
+                  {certificates.map((cert) => (
+                    <li key={cert} className="flex items-start gap-3 text-muted-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="glow-dot mt-2 h-2 w-2 shrink-0 rounded-full"
+                      />
+                      <span className="leading-relaxed text-foreground/90">{cert}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="surface-raised rounded-3xl p-7 md:p-8">
                 <h2 className="text-2xl font-semibold tracking-tight">Weiterer Werdegang</h2>
-                <div className="mt-8 space-y-6">
+                <div className="mt-6 space-y-6">
                   {previousCareer.map((item) => (
-                    <div key={item.title + item.period} className="border-l-2 border-border pl-6">
-                      <div className="text-sm text-muted-foreground">{item.period}</div>
-                      <h3 className="mt-1 text-lg font-medium">{item.title}</h3>
-                      <p className="text-muted-foreground">{item.place}</p>
+                    <div key={item.title + item.period} className="border-l border-border pl-5">
+                      <div className="font-mono text-xs tabular-nums text-muted-foreground">
+                        {item.period}
+                      </div>
+                      <h3 className="mt-1.5 text-lg font-medium tracking-tight">{item.title}</h3>
+                      <p className="text-sm text-muted-foreground">{item.place}</p>
                       {item.note && (
-                        <p className="mt-1 text-sm text-muted-foreground">{item.note}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                          {item.note}
+                        </p>
                       )}
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="space-y-12">
-              <div>
+
+            <div className="space-y-6">
+              <div className="surface-raised rounded-3xl p-7 md:p-8">
                 <h2 className="text-2xl font-semibold tracking-tight">Sprachen</h2>
-                <ul className="mt-6 space-y-3">
+                <ul className="mt-6 space-y-5">
                   {languages.map((lang) => (
-                    <li
-                      key={lang.name}
-                      className="flex items-baseline justify-between border-b border-border pb-2"
-                    >
-                      <span className="font-medium">{lang.name}</span>
-                      <span className="text-sm text-muted-foreground">{lang.level}</span>
+                    <li key={lang.name} className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-medium">{lang.name}</span>
+                        <span className="surface-inset rounded-full px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          {lang.level}
+                        </span>
+                      </div>
+                      <div className="surface-inset h-2.5 w-full overflow-hidden rounded-full p-0.5">
+                        <div
+                          className="tactile-fill h-full rounded-full"
+                          style={{ width: `${lang.percent}%` }}
+                          aria-hidden="true"
+                        />
+                      </div>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div>
+
+              <div className="surface-raised rounded-3xl p-7 md:p-8">
                 <h2 className="text-2xl font-semibold tracking-tight">Weitere Angaben</h2>
                 <ul className="mt-6 space-y-3">
                   {details.map((detail) => (
                     <li
                       key={detail.label}
-                      className="flex items-baseline justify-between border-b border-border pb-2"
+                      className="surface-inset flex items-center justify-between gap-4 rounded-2xl px-4 py-3"
                     >
-                      <span className="font-medium">{detail.label}</span>
-                      <span className="text-sm text-muted-foreground">{detail.value}</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        {detail.label}
+                      </span>
+                      <span className="font-mono text-sm text-foreground">{detail.value}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Kontakt */}
-      <section id="kontakt" className="border-t border-border bg-primary text-primary-foreground">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-24 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">
-            Lassen Sie uns sprechen.
-          </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-lg opacity-80">
-            Ich freue mich über Anfragen zu Festanstellungen oder spannenden Projekten rund um
-            Frontend-, Full-Stack- und KI-gestützte Webentwicklung.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="mailto:dmytro.ppv.23@gmail.com"
-              className="rounded-full bg-primary-foreground px-6 py-3 text-sm font-medium text-primary hover:opacity-90"
-            >
-              dmytro.ppv.23@gmail.com
-            </a>
-            <a
-              href="https://www.linkedin.com/in/dmytro-popov-dev"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-primary-foreground/40 px-6 py-3 text-sm font-medium hover:bg-primary-foreground/10"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/Dmytro-Popov"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-primary-foreground/40 px-6 py-3 text-sm font-medium hover:bg-primary-foreground/10"
-            >
-              GitHub
-            </a>
+        {/* Kontakt */}
+        <section
+          id="kontakt"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-16"
+        >
+          <div className="surface-raised relative overflow-hidden rounded-[2rem] px-6 py-16 text-center md:px-12 md:py-24">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
+              style={{ background: "var(--primary)" }}
+            />
+            <div className="relative z-10">
+              <div className="surface-inset inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <span aria-hidden="true" className="glow-dot h-2 w-2 rounded-full" />
+                <span>Offen für Gespräche · Hamburg</span>
+              </div>
+
+              <h2 className="mt-6 text-3xl font-semibold tracking-tight md:text-5xl">
+                Lassen Sie uns sprechen.
+              </h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Ich freue mich über Anfragen zu Festanstellungen oder spannenden Projekten rund um
+                Frontend-, Full-Stack- und KI-gestützte Webentwicklung.
+              </p>
+
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+                <a
+                  href="mailto:dmytro.ppv.23@gmail.com"
+                  className="btn-accent rounded-full px-7 py-3 text-sm font-semibold"
+                >
+                  dmytro.ppv.23@gmail.com
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/dmytro-popov-dev"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://github.com/Dmytro-Popov"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  GitHub
+                </a>
+              </div>
+              <p className="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Hamburg
+              </p>
+            </div>
           </div>
-          <p className="mt-10 text-sm opacity-70">Hamburg</p>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6">
-          © {new Date().getFullYear()} Dmytro Popov. Alle Rechte vorbehalten.
+      <footer className="border-t border-border py-8">
+        <div className="mx-auto flex w-[92%] max-w-[1600px] items-center justify-between gap-4 px-2 text-sm text-muted-foreground sm:px-6">
+          <span>© {new Date().getFullYear()} Dmytro Popov. Alle Rechte vorbehalten.</span>
+          <a
+            href="#top"
+            aria-label="Nach oben"
+            title="Nach oben"
+            className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </a>
         </div>
       </footer>
     </div>

@@ -28,6 +28,7 @@ export class SphereScene {
   private readonly mouse: MouseController;
   private readonly loop: AnimationLoop;
   private readonly resizeObserver: ResizeObserver;
+  private readonly themeObserver: MutationObserver;
   private readonly container: HTMLElement;
   private readonly raycaster = new THREE.Raycaster();
   private readonly localRay = new THREE.Ray();
@@ -42,8 +43,8 @@ export class SphereScene {
     const pointCount = isMobile ? 400 : 1200;
     const pointSize = isMobile ? 0.05 : 0.042;
 
-    const dotColor = themeColor("--foreground", "#0f172a");
-    const accentColor = themeColor("--primary", "#2563eb");
+    const dotColor = themeColor("--foreground", "#eef2f7");
+    const accentColor = themeColor("--primary", "#fa6e3e");
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -77,8 +78,21 @@ export class SphereScene {
     this.resizeObserver.observe(this.container);
     this.resize();
 
+    this.themeObserver = new MutationObserver(() => this.updateThemeColors());
+    this.themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     this.loop = new AnimationLoop((delta) => this.render(delta));
     this.loop.start();
+  }
+
+  private updateThemeColors(): void {
+    const dotColor = themeColor("--foreground", "#eef2f7");
+    const accentColor = themeColor("--primary", "#fa6e3e");
+    this.particles.setColor(dotColor);
+    this.skills.setColors(dotColor, accentColor);
   }
 
   private resize(): void {
@@ -124,17 +138,13 @@ export class SphereScene {
     const hovering = this.mouse.isActive
       ? this.skills.updatePointer(this.mouse.pointer, this.cameraController.camera)
       : (this.skills.clearPointer(), false);
-    this.renderer.domElement.style.cursor = dragging
-      ? "grabbing"
-      : (hovering ? "pointer" : "grab");
+    this.renderer.domElement.style.cursor = dragging ? "grabbing" : hovering ? "pointer" : "grab";
 
     // Точки расступаются от луча курсора (луч переводим в локальные координаты группы).
     if (this.mouse.isActive) {
       this.group.updateWorldMatrix(true, false);
       this.raycaster.setFromCamera(this.mouse.pointer, this.cameraController.camera);
-      this.localRay.copy(this.raycaster.ray).applyMatrix4(
-        this.group.matrixWorld.clone().invert(),
-      );
+      this.localRay.copy(this.raycaster.ray).applyMatrix4(this.group.matrixWorld.clone().invert());
       this.particles.update(this.localRay);
     } else {
       this.particles.update(null);
@@ -147,6 +157,7 @@ export class SphereScene {
   dispose(): void {
     this.loop.stop();
     this.resizeObserver.disconnect();
+    this.themeObserver.disconnect();
     this.mouse.dispose();
     this.particles.dispose();
     this.skills.dispose();
