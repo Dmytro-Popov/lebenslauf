@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
 const SKILLS = [
-  "HTML",
-  "CSS",
+  "HTML5",
+  "CSS3",
   "JavaScript",
   "TypeScript",
   "React",
   "Node.js",
-  "WordPress",
+  "Express",
   "REST API",
-  "Git",
-  "Docker",
-  "AI",
-  "SQL",
+  "MongoDB",
+  "MySQL",
+  "GenAI / MCP",
+  "WordPress",
 ];
 
 /**
