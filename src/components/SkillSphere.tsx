@@ -56,15 +56,15 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
         className="mx-auto aspect-square w-full max-w-[420px] md:max-w-[580px] lg:max-w-[720px]"
       />
 
-      {/* Recessed readout pill */}
+      {/* Minimal readout pill */}
       <p
-        className="surface-inset mt-2 inline-flex min-h-9 items-center gap-2.5 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:text-sm"
+        className="tag-chip mt-2 inline-flex min-h-9 items-center gap-2.5 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:text-sm"
         aria-live="polite"
       >
         <span
           aria-hidden="true"
           className={`h-2 w-2 shrink-0 rounded-full ${
-            active ? "glow-dot" : "bg-muted-foreground/45"
+            active ? "bg-primary" : "bg-muted-foreground/45"
           }`}
         />
         <span

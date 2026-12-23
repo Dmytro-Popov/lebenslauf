@@ -32,7 +32,7 @@ export function ThemeToggle() {
       aria-label={isDark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"}
       title={isDark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"}
       onClick={toggle}
-      className={`theme-switch relative flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 ${
+      className={`theme-switch relative flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-1 ${
         isDark ? "theme-track-dark" : "surface-inset"
       }`}
     >
@@ -45,7 +45,7 @@ export function ThemeToggle() {
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`pointer-events-none absolute left-2 h-3.5 w-3.5 transition-[opacity,transform] duration-200 ${
+        className={`pointer-events-none absolute left-1.5 h-3 w-3 transition-[opacity,transform] duration-200 ${
           isDark ? "scale-100 text-primary-foreground/85 opacity-80" : "scale-90 opacity-0"
         }`}
       >
@@ -60,7 +60,7 @@ export function ThemeToggle() {
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`pointer-events-none absolute right-2 h-3.5 w-3.5 transition-[opacity,transform] duration-200 ${
+        className={`pointer-events-none absolute right-1.5 h-3 w-3 transition-[opacity,transform] duration-200 ${
           isDark ? "scale-90 opacity-0" : "scale-100 text-muted-foreground opacity-80"
         }`}
       >
@@ -69,8 +69,8 @@ export function ThemeToggle() {
 
       {/* Tactile circular knob */}
       <span
-        className={`theme-knob relative z-10 flex h-6 w-6 items-center justify-center rounded-full ${
-          isDark ? "theme-knob-dark translate-x-6" : "surface-raised-sm translate-x-0 text-primary"
+        className={`theme-knob relative z-10 flex h-5 w-5 items-center justify-center rounded-full ${
+          isDark ? "theme-knob-dark translate-x-5" : "surface-raised-sm translate-x-0 text-primary"
         }`}
       >
         {isDark ? (
@@ -82,7 +82,7 @@ export function ThemeToggle() {
             strokeWidth={2.2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-3 w-3"
+            className="h-2.5 w-2.5"
           >
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
@@ -95,7 +95,7 @@ export function ThemeToggle() {
             strokeWidth={2.2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-3.5 w-3.5"
+            className="h-3 w-3"
           >
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />

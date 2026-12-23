@@ -86,11 +86,10 @@ function Index() {
     },
   ];
 
-  const quickFacts = [
-    { label: "Standort", value: "Hamburg", note: "Deutschland" },
-    { label: "Abschluss", value: "IHK", note: "Fachinformatiker · 01/2026" },
-    { label: "Fokus", value: "Full-Stack", note: "React · TS · GenAI" },
-    { label: "Agilität", value: "Scrum", note: "EXIN Master · 10/2024" },
+  const details = [
+    { label: "Standort", value: "Hamburg" },
+    { label: "Abschluss", value: "Fachinformatiker AE (IHK)" },
+    { label: "Führerschein", value: "Klasse B" },
   ];
 
   const career = [
@@ -196,72 +195,83 @@ function Index() {
   ];
 
   const languages = [
-    { name: "Ukrainisch", level: "Muttersprache", percent: 100 },
-    { name: "Russisch", level: "C2", percent: 95 },
-    { name: "Deutsch", level: "B2", percent: 75 },
-    { name: "Englisch", level: "B1", percent: 58 },
-    { name: "Bulgarisch", level: "B1", percent: 55 },
-  ];
-
-  const details = [
-    { label: "Standort", value: "Hamburg" },
-    { label: "Führerschein", value: "Klasse B" },
+    { name: "Ukrainisch", level: "Muttersprache", steps: 6 },
+    { name: "Russisch", level: "C2", steps: 6 },
+    { name: "Deutsch", level: "B2", steps: 4 },
+    { name: "Englisch", level: "B1", steps: 3 },
+    { name: "Bulgarisch", level: "B1", steps: 3 },
   ];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-        <nav className="mx-auto flex w-[92%] max-w-[1600px] items-center justify-between gap-4 px-2 py-3.5 sm:px-6">
-          <a
-            href="#top"
-            className="brand-link inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight sm:text-base"
-          >
-            <span aria-hidden="true" className="glow-dot h-2.5 w-2.5 rounded-full" />
-            <span>
-              Dmytro <span className="text-muted-foreground">Popov</span>
-            </span>
-          </a>
-
-          <div
-            aria-label="Hauptnavigation"
-            className="surface-inset hidden items-center gap-1 rounded-full p-1.5 lg:flex"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.href;
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  data-active={isActive ? "true" : undefined}
-                  aria-current={isActive ? "true" : undefined}
-                  className="nav-pill-link rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground"
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
+      {/* Floating pill nav */}
+      <header className="pointer-events-none sticky top-0 z-40 pt-5">
+        <div className="mx-auto w-[92%] max-w-[1600px] px-2 sm:px-6">
+          <nav className="nav-dock pointer-events-auto flex items-center justify-between gap-4 rounded-full py-2.5 pr-2.5 pl-4 sm:py-3 sm:pr-3 sm:pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
             <a
-              href="mailto:dmytro.ppv.23@gmail.com"
-              className="btn-accent rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap sm:px-5 sm:text-sm"
+              href="#top"
+              aria-label="Dmytro Popov – Startseite"
+              title="Dmytro Popov"
+              className="brand-monogram inline-flex h-10 w-10 shrink-0 items-center justify-center justify-self-start rounded-full font-mono text-sm font-semibold tracking-tight text-foreground"
             >
-              E-Mail schreiben
+              D<span className="text-primary">P</span>
             </a>
-          </div>
-        </nav>
+
+            <div
+              aria-label="Hauptnavigation"
+              className="hidden items-center gap-2 justify-self-center lg:flex"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.href;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    data-active={isActive ? "true" : undefined}
+                    aria-current={isActive ? "true" : undefined}
+                    className="nav-dock-link px-4 py-2 text-sm font-medium text-muted-foreground"
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-3.5 justify-self-end">
+              <ThemeToggle />
+              <span aria-hidden="true" className="h-5 w-px bg-border" />
+              <a
+                href="mailto:dmytro.ppv.23@gmail.com"
+                className="nav-cta inline-flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 text-sm font-medium whitespace-nowrap"
+              >
+                <span>E-Mail</span>
+                <span className="nav-cta-orb inline-flex h-8 w-8 items-center justify-center rounded-full">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="nav-cta-arrow h-4 w-4"
+                  >
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </nav>
+        </div>
       </header>
 
       <main>
         {/* Mobile/Tablet Quick Nav */}
         <nav
           aria-label="Schnellnavigation"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-5 sm:px-6 lg:hidden"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-3 sm:px-6 lg:hidden"
         >
-          <div className="surface-inset no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full p-1.5">
+          <div className="nav-dock-sub no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full px-2 py-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.href;
               return (
@@ -270,7 +280,7 @@ function Index() {
                   href={item.href}
                   data-active={isActive ? "true" : undefined}
                   aria-current={isActive ? "true" : undefined}
-                  className="nav-pill-link shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:text-sm"
+                  className="nav-dock-link shrink-0 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:text-sm"
                 >
                   {item.label}
                 </a>
@@ -315,17 +325,17 @@ function Index() {
           </div>
         </section>
 
-        {/* Über mich & Quick Facts */}
+        {/* Über mich & Eckdaten */}
         <section
           id="ueber"
           className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
-          <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
-            <article className="surface-raised rounded-3xl p-7 sm:p-9 md:p-10">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.65fr_1fr]">
+            <article className="surface-raised rounded-2xl p-7 sm:p-9">
               <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
                 Über mich
               </h2>
-              <p className="mt-5 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Junior Webentwickler mit IHK-Abschluss als Fachinformatiker für
                 Anwendungsentwicklung und praktischer Erfahrung in der Webentwicklung. Ich bringe
                 fundierte Kenntnisse in JavaScript, TypeScript, React, Node.js, Express und
@@ -336,26 +346,22 @@ function Index() {
               </p>
             </article>
 
-            <div className="grid grid-cols-2 gap-4">
-              {quickFacts.map((fact) => (
-                <div
-                  key={fact.label}
-                  className="surface-raised-sm flex flex-col justify-between rounded-2xl p-5"
-                >
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-                    {fact.label}
-                  </span>
-                  <div className="mt-4">
-                    <div className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                      {fact.value}
-                    </div>
-                    <p className="surface-inset mt-2 inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                      {fact.note}
-                    </p>
+            <aside className="surface-raised rounded-2xl p-7 sm:p-9">
+              <h2 className="text-balance text-xl font-semibold tracking-tight">Eckdaten</h2>
+              <dl className="mt-5 divide-y divide-border">
+                {details.map((detail) => (
+                  <div
+                    key={detail.label}
+                    className="flex items-baseline justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                  >
+                    <dt className="text-sm text-muted-foreground">{detail.label}</dt>
+                    <dd className="text-right text-sm font-medium text-foreground">
+                      {detail.value}
+                    </dd>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </dl>
+            </aside>
           </div>
         </section>
 
@@ -371,24 +377,19 @@ function Index() {
             {projects.map((project) => (
               <article
                 key={project.title}
-                className="surface-raised flex flex-col justify-between rounded-3xl p-7 md:p-8"
+                className="surface-raised flex flex-col justify-between rounded-2xl p-7 sm:p-8"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="surface-inset inline-flex rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
-                      {project.meta}
-                    </p>
-                    <span aria-hidden="true" className="glow-dot h-2 w-2 shrink-0 rounded-full" />
-                  </div>
-                  <h3 className="mt-5 text-2xl font-semibold tracking-tight">{project.title}</h3>
-                  <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">{project.meta}</p>
+                  <h3 className="mt-3 text-2xl font-semibold tracking-tight">{project.title}</h3>
+                  <p className="mt-3 max-w-[60ch] text-pretty leading-relaxed text-muted-foreground">
                     {project.description}
                   </p>
                   <div className="mt-6 flex flex-wrap gap-2">
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="surface-inset rounded-full px-3 py-1 text-xs font-medium text-muted-foreground"
+                        className="tag-chip rounded-full px-3 py-1 text-xs font-medium text-muted-foreground"
                       >
                         {tag}
                       </span>
@@ -403,9 +404,18 @@ function Index() {
                     className="btn-tactile inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
                   >
                     <span>Live ansehen</span>
-                    <span aria-hidden="true" className="arrow-nudge text-primary">
-                      →
-                    </span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="arrow-nudge h-4 w-4 text-primary"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
                   </a>
                 </div>
               </article>
@@ -421,37 +431,27 @@ function Index() {
           <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             IT-Werdegang &amp; Praxis
           </h2>
-          <div className="mt-8 space-y-5">
-            {career.map((item, index) => (
+          <div className="surface-raised mt-8 divide-y divide-border rounded-2xl">
+            {career.map((item) => (
               <article
                 key={item.role + item.period}
-                className="surface-raised grid gap-6 rounded-3xl p-6 md:grid-cols-[230px_1fr] md:p-8"
+                className="grid gap-5 p-6 sm:p-8 md:grid-cols-[220px_1fr]"
               >
-                <div className="flex flex-col items-start gap-2.5 text-sm text-muted-foreground">
-                  <div className="surface-inset inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs tabular-nums text-foreground">
-                    <span
-                      aria-hidden="true"
-                      className={`h-2 w-2 shrink-0 rounded-full ${
-                        index === 0 ? "glow-dot" : "bg-muted-foreground/45"
-                      }`}
-                    />
-                    <span>{item.period}</span>
+                <div className="flex flex-col items-start gap-1.5">
+                  <div className="font-mono text-xs tabular-nums text-foreground">
+                    {item.period}
                   </div>
-                  <div className="pl-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    {item.location}
-                  </div>
+                  <div className="text-xs text-muted-foreground">{item.location}</div>
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-xl font-semibold tracking-tight">{item.role}</h3>
                   <p className="mt-1 text-sm font-medium text-primary">{item.company}</p>
-                  <ul className="mt-4 space-y-2.5 text-muted-foreground">
+                  <ul className="mt-4 max-w-[68ch] space-y-2.5 text-muted-foreground">
                     {item.points.map((point) => (
                       <li key={point} className="flex gap-3">
                         <span
                           aria-hidden="true"
-                          className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                            index === 0 ? "bg-primary/85" : "bg-muted-foreground/60"
-                          }`}
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/85"
                         />
                         <span className="leading-relaxed">{point}</span>
                       </li>
@@ -469,22 +469,17 @@ function Index() {
           className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
           <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {Object.entries(skills).map(([group, items]) => (
-              <div key={group} className="surface-raised rounded-3xl p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    {group}
-                  </h3>
-                  <span className="surface-inset inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-2 font-mono text-[11px] tabular-nums text-foreground">
-                    {String(items.length).padStart(2, "0")}
-                  </span>
-                </div>
-                <ul className="mt-5 flex flex-wrap gap-2">
+              <div key={group} className="surface-raised rounded-2xl p-6">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {group}
+                </h3>
+                <ul className="mt-4 flex flex-wrap gap-2">
                   {items.map((item) => (
                     <li
                       key={item}
-                      className="surface-inset rounded-xl px-3 py-1.5 text-sm text-foreground/90"
+                      className="tag-chip rounded-lg px-3 py-1.5 text-sm text-foreground/90"
                     >
                       {item}
                     </li>
@@ -500,37 +495,38 @@ function Index() {
           id="zertifikate"
           className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
-          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="space-y-6">
-              <div className="surface-raised rounded-3xl p-7 md:p-8">
+              <div className="surface-raised rounded-2xl p-7 sm:p-8">
                 <h2 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">
                   Zertifikate
                 </h2>
-                <ul className="mt-6 space-y-3.5">
+                <ul className="mt-5 divide-y divide-border">
                   {certificates.map((cert) => (
-                    <li key={cert} className="flex items-start gap-3 text-muted-foreground">
-                      <span
-                        aria-hidden="true"
-                        className="glow-dot mt-2 h-2 w-2 shrink-0 rounded-full"
-                      />
-                      <span className="leading-relaxed text-foreground/90">{cert}</span>
+                    <li
+                      key={cert}
+                      className="py-3 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0 sm:text-base"
+                    >
+                      {cert}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="surface-raised rounded-3xl p-7 md:p-8">
-                <h2 className="text-2xl font-semibold tracking-tight">Weiterer Werdegang</h2>
-                <div className="mt-6 space-y-6">
+              <div className="surface-raised rounded-2xl p-7 sm:p-8">
+                <h2 className="text-balance text-2xl font-semibold tracking-tight">
+                  Weiterer Werdegang
+                </h2>
+                <div className="mt-5 divide-y divide-border">
                   {previousCareer.map((item) => (
-                    <div key={item.title + item.period} className="border-l border-border pl-5">
+                    <div key={item.title + item.period} className="py-4 first:pt-0 last:pb-0">
                       <div className="font-mono text-xs tabular-nums text-muted-foreground">
                         {item.period}
                       </div>
-                      <h3 className="mt-1.5 text-lg font-medium tracking-tight">{item.title}</h3>
+                      <h3 className="mt-1 text-lg font-medium tracking-tight">{item.title}</h3>
                       <p className="text-sm text-muted-foreground">{item.place}</p>
                       {item.note && (
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                           {item.note}
                         </p>
                       )}
@@ -540,46 +536,28 @@ function Index() {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="surface-raised rounded-3xl p-7 md:p-8">
-                <h2 className="text-2xl font-semibold tracking-tight">Sprachen</h2>
-                <ul className="mt-6 space-y-5">
-                  {languages.map((lang) => (
-                    <li key={lang.name} className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-medium">{lang.name}</span>
-                        <span className="surface-inset rounded-full px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                          {lang.level}
-                        </span>
-                      </div>
-                      <div className="surface-inset h-2.5 w-full overflow-hidden rounded-full p-0.5">
-                        <div
-                          className="tactile-fill h-full rounded-full"
-                          style={{ width: `${lang.percent}%` }}
-                          aria-hidden="true"
+            <div className="surface-raised rounded-2xl p-7 sm:p-8">
+              <h2 className="text-balance text-2xl font-semibold tracking-tight">Sprachen</h2>
+              <ul className="mt-6 space-y-5">
+                {languages.map((lang) => (
+                  <li key={lang.name} className="space-y-2">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-medium">{lang.name}</span>
+                      <span className="font-mono text-xs text-muted-foreground">{lang.level}</span>
+                    </div>
+                    <div className="flex gap-1.5" aria-hidden="true">
+                      {[1, 2, 3, 4, 5, 6].map((step) => (
+                        <span
+                          key={step}
+                          className={`h-1.5 flex-1 rounded-full ${
+                            step <= lang.steps ? "bg-primary" : "bg-border"
+                          }`}
                         />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="surface-raised rounded-3xl p-7 md:p-8">
-                <h2 className="text-2xl font-semibold tracking-tight">Weitere Angaben</h2>
-                <ul className="mt-6 space-y-3">
-                  {details.map((detail) => (
-                    <li
-                      key={detail.label}
-                      className="surface-inset flex items-center justify-between gap-4 rounded-2xl px-4 py-3"
-                    >
-                      <span className="text-sm font-medium text-muted-foreground">
-                        {detail.label}
-                      </span>
-                      <span className="font-mono text-sm text-foreground">{detail.value}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -589,53 +567,38 @@ function Index() {
           id="kontakt"
           className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-16"
         >
-          <div className="surface-raised relative overflow-hidden rounded-[2rem] px-6 py-16 text-center md:px-12 md:py-24">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
-              style={{ background: "var(--primary)" }}
-            />
-            <div className="relative z-10">
-              <div className="surface-inset inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                <span aria-hidden="true" className="glow-dot h-2 w-2 rounded-full" />
-                <span>Offen für Gespräche · Hamburg</span>
-              </div>
+          <div className="surface-raised rounded-2xl px-6 py-14 text-center md:px-12 md:py-20">
+            <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">
+              Lassen Sie uns sprechen.
+            </h2>
+            <p className="mx-auto mt-5 max-w-[56ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Ich freue mich über Anfragen zu Festanstellungen oder spannenden Projekten rund um
+              Frontend-, Full-Stack- und KI-gestützte Webentwicklung.
+            </p>
 
-              <h2 className="mt-6 text-balance text-3xl font-semibold tracking-tight md:text-5xl">
-                Lassen Sie uns sprechen.
-              </h2>
-              <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Ich freue mich über Anfragen zu Festanstellungen oder spannenden Projekten rund um
-                Frontend-, Full-Stack- und KI-gestützte Webentwicklung.
-              </p>
-
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-                <a
-                  href="mailto:dmytro.ppv.23@gmail.com"
-                  className="btn-accent rounded-full px-7 py-3 text-sm font-semibold"
-                >
-                  dmytro.ppv.23@gmail.com
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/dmytro-popov-dev"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
-                >
-                  LinkedIn
-                </a>
-                <a
-                  href="https://github.com/Dmytro-Popov"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
-                >
-                  GitHub
-                </a>
-              </div>
-              <p className="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                Hamburg
-              </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+              <a
+                href="mailto:dmytro.ppv.23@gmail.com"
+                className="btn-accent rounded-full px-7 py-3 text-sm font-semibold"
+              >
+                dmytro.ppv.23@gmail.com
+              </a>
+              <a
+                href="https://www.linkedin.com/in/dmytro-popov-dev"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://github.com/Dmytro-Popov"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
+              >
+                GitHub
+              </a>
             </div>
           </div>
         </section>
