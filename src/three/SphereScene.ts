@@ -29,6 +29,8 @@ export class SphereScene {
   private readonly loop: AnimationLoop;
   private readonly resizeObserver: ResizeObserver;
   private readonly themeObserver: MutationObserver;
+  private readonly reducedMotionQuery: MediaQueryList;
+  private prefersReducedMotion: boolean;
   private readonly container: HTMLElement;
   private readonly raycaster = new THREE.Raycaster();
   private readonly localRay = new THREE.Ray();
@@ -84,9 +86,17 @@ export class SphereScene {
       attributeFilter: ["class"],
     });
 
+    this.reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.prefersReducedMotion = this.reducedMotionQuery.matches;
+    this.reducedMotionQuery.addEventListener("change", this.handleReducedMotionChange);
+
     this.loop = new AnimationLoop((delta) => this.render(delta));
     this.loop.start();
   }
+
+  private handleReducedMotionChange = (event: MediaQueryListEvent): void => {
+    this.prefersReducedMotion = event.matches;
+  };
 
   private updateThemeColors(): void {
     const dotColor = themeColor("--foreground", "#eef2f7");
@@ -120,16 +130,17 @@ export class SphereScene {
       this.rotateWorld(this.axisY, this.mouse.dragDelta.x);
       this.rotateWorld(this.axisX, this.mouse.dragDelta.y);
       this.mouse.dragDelta.set(0, 0);
-    } else {
+    } else if (!this.prefersReducedMotion) {
       // Медленное «дорогое» вращение.
       this.rotateWorld(this.axisY, 0.0012 * delta);
       this.rotateWorld(this.axisX, 0.00012 * delta);
     }
 
     // Мягкий параллакс: сфера лишь слегка наклоняется за курсором.
-    // Во время drag параллакс отключаем, чтобы не мешать управлению.
-    const targetTiltX = dragging ? 0 : -this.mouse.smooth.y * 0.22;
-    const targetTiltY = dragging ? 0 : this.mouse.smooth.x * 0.22;
+    // Во время drag и при prefers-reduced-motion параллакс отключаем.
+    const disableTilt = dragging || this.prefersReducedMotion;
+    const targetTiltX = disableTilt ? 0 : -this.mouse.smooth.y * 0.22;
+    const targetTiltY = disableTilt ? 0 : this.mouse.smooth.x * 0.22;
     this.group.position.x = lerp(this.group.position.x, targetTiltY * 0.15, 0.05);
     this.group.position.y = lerp(this.group.position.y, -targetTiltX * 0.15, 0.05);
     this.scene.rotation.x = lerp(this.scene.rotation.x, targetTiltX, 0.06);
@@ -158,6 +169,7 @@ export class SphereScene {
     this.loop.stop();
     this.resizeObserver.disconnect();
     this.themeObserver.disconnect();
+    this.reducedMotionQuery.removeEventListener("change", this.handleReducedMotionChange);
     this.mouse.dispose();
     this.particles.dispose();
     this.skills.dispose();

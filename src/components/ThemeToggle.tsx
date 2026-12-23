@@ -32,7 +32,7 @@ export function ThemeToggle() {
       aria-label={isDark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"}
       title={isDark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"}
       onClick={toggle}
-      className={`relative flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 ${
+      className={`theme-switch relative flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 ${
         isDark ? "theme-track-dark" : "surface-inset"
       }`}
     >
@@ -45,8 +45,8 @@ export function ThemeToggle() {
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`pointer-events-none absolute left-2 h-3.5 w-3.5 transition-opacity duration-200 ${
-          isDark ? "text-primary-foreground/85 opacity-80" : "opacity-0"
+        className={`pointer-events-none absolute left-2 h-3.5 w-3.5 transition-[opacity,transform] duration-200 ${
+          isDark ? "scale-100 text-primary-foreground/85 opacity-80" : "scale-90 opacity-0"
         }`}
       >
         <circle cx="12" cy="12" r="4" />
@@ -60,8 +60,8 @@ export function ThemeToggle() {
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`pointer-events-none absolute right-2 h-3.5 w-3.5 transition-opacity duration-200 ${
-          isDark ? "opacity-0" : "text-muted-foreground opacity-80"
+        className={`pointer-events-none absolute right-2 h-3.5 w-3.5 transition-[opacity,transform] duration-200 ${
+          isDark ? "scale-90 opacity-0" : "scale-100 text-muted-foreground opacity-80"
         }`}
       >
         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -70,9 +70,7 @@ export function ThemeToggle() {
       {/* Tactile circular knob */}
       <span
         className={`theme-knob relative z-10 flex h-6 w-6 items-center justify-center rounded-full ${
-          isDark
-            ? "translate-x-6 bg-background text-primary-highlight shadow-[0_2px_6px_oklch(0_0_0_/_45%),inset_0_1px_0_oklch(1_0_0_/_12%)]"
-            : "surface-raised-sm translate-x-0 text-primary"
+          isDark ? "theme-knob-dark translate-x-6" : "surface-raised-sm translate-x-0 text-primary"
         }`}
       >
         {isDark ? (

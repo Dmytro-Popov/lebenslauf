@@ -15,6 +15,7 @@ export class MouseController {
   private target = new THREE.Vector2(0, 0);
   private active = false;
   private dragging = false;
+  private activePointerId: number | null = null;
   private lastX = 0;
   private lastY = 0;
   private dragTotal = 0;
@@ -33,6 +34,16 @@ export class MouseController {
   }
 
   private handleDown = (event: PointerEvent): void => {
+    if (this.dragging) return;
+    const rect = this.element.getBoundingClientRect();
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    const x = ((event.clientX - rect.left) / width) * 2 - 1;
+    const y = -(((event.clientY - rect.top) / height) * 2 - 1);
+    this.pointer.set(x, y);
+    this.target.set(x, y);
+    this.active = true;
+    this.activePointerId = event.pointerId;
     this.dragging = true;
     this.lastX = event.clientX;
     this.lastY = event.clientY;
@@ -46,7 +57,9 @@ export class MouseController {
   };
 
   private handleUp = (event: PointerEvent): void => {
+    if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
     this.dragging = false;
+    this.activePointerId = null;
     try {
       if (this.element.hasPointerCapture(event.pointerId)) {
         this.element.releasePointerCapture(event.pointerId);
@@ -57,9 +70,18 @@ export class MouseController {
   };
 
   private handleMove = (event: PointerEvent): void => {
+    if (
+      this.dragging &&
+      this.activePointerId !== null &&
+      event.pointerId !== this.activePointerId
+    ) {
+      return;
+    }
     const rect = this.element.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    const x = ((event.clientX - rect.left) / width) * 2 - 1;
+    const y = -(((event.clientY - rect.top) / height) * 2 - 1);
     this.pointer.set(x, y);
     this.target.set(x, y);
     this.active = true;
@@ -72,8 +94,6 @@ export class MouseController {
       this.dragTotal += Math.abs(dx) + Math.abs(dy);
       if (this.dragTotal > 8) this.suppressClick = true;
 
-      const width = rect.width || 1;
-      const height = rect.height || 1;
       // Полный проход по ширине/высоте контейнера = 180° вращения сферы.
       this.dragDelta.x += (dx / width) * Math.PI;
       this.dragDelta.y += (dy / height) * Math.PI;
@@ -81,13 +101,10 @@ export class MouseController {
   };
 
   private handleLeave = (): void => {
+    if (this.dragging) return;
     this.target.set(0, 0);
     this.pointer.set(10, 10); // уводим луч за пределы сцены
     this.active = false;
-    if (this.dragging) {
-      this.dragging = false;
-      this.suppressClick = true;
-    }
   };
 
   private handleClick = (): void => {

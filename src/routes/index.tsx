@@ -1,6 +1,16 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SkillSphere } from "@/components/SkillSphere";
 import { ThemeToggle } from "@/components/ThemeToggle";
+
+const NAV_ITEMS = [
+  { href: "#ueber", label: "Über mich" },
+  { href: "#projekte", label: "Projekte" },
+  { href: "#werdegang", label: "Werdegang" },
+  { href: "#skills", label: "Skills" },
+  { href: "#zertifikate", label: "Zertifikate" },
+  { href: "#kontakt", label: "Kontakt" },
+] as const;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,6 +40,33 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [activeSection, setActiveSection] = useState<string>("");
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(
+      (el): el is Element => el !== null,
+    );
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5],
+      },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   const projects = [
     {
       title: "DKompass",
@@ -171,15 +208,6 @@ function Index() {
     { label: "Führerschein", value: "Klasse B" },
   ];
 
-  const navItems = [
-    { href: "#ueber", label: "Über mich" },
-    { href: "#projekte", label: "Projekte" },
-    { href: "#werdegang", label: "Werdegang" },
-    { href: "#skills", label: "Skills" },
-    { href: "#zertifikate", label: "Zertifikate" },
-    { href: "#kontakt", label: "Kontakt" },
-  ];
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Nav */}
@@ -187,7 +215,7 @@ function Index() {
         <nav className="mx-auto flex w-[92%] max-w-[1600px] items-center justify-between gap-4 px-2 py-3.5 sm:px-6">
           <a
             href="#top"
-            className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight sm:text-base"
+            className="brand-link inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight sm:text-base"
           >
             <span aria-hidden="true" className="glow-dot h-2.5 w-2.5 rounded-full" />
             <span>
@@ -195,16 +223,24 @@ function Index() {
             </span>
           </a>
 
-          <div className="surface-inset hidden items-center gap-1 rounded-full p-1.5 lg:flex">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color] duration-150 hover:bg-card hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            ))}
+          <div
+            aria-label="Hauptnavigation"
+            className="surface-inset hidden items-center gap-1 rounded-full p-1.5 lg:flex"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  data-active={isActive ? "true" : undefined}
+                  aria-current={isActive ? "true" : undefined}
+                  className="nav-pill-link rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground"
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-3">
@@ -220,21 +256,44 @@ function Index() {
       </header>
 
       <main>
+        {/* Mobile/Tablet Quick Nav */}
+        <nav
+          aria-label="Schnellnavigation"
+          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-5 sm:px-6 lg:hidden"
+        >
+          <div className="surface-inset no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full p-1.5">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  data-active={isActive ? "true" : undefined}
+                  aria-current={isActive ? "true" : undefined}
+                  className="nav-pill-link shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:text-sm"
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+
         {/* Hero */}
         <section
           id="top"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-20 md:pb-24"
+          className="scroll-mt-20 mx-auto w-[92%] max-w-[1600px] px-2 pt-10 pb-20 sm:px-6 md:pt-20 md:pb-24"
         >
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
             <div className="min-w-0">
-              <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl">
+              <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl">
                 Dmytro Popov —<br />
                 <span className="text-muted-foreground">
                   Frontend- &amp; Full-Stack-Entwicklung.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf JavaScript,
                 TypeScript, React, Node.js und KI-gestützte Webanwendungen. Strukturiert,
                 anpassungsfähig und lösungsorientiert — bereit für spannende Projekte in Ihrem Team.
@@ -247,12 +306,6 @@ function Index() {
                 >
                   Kontakt aufnehmen
                 </a>
-                <a
-                  href="#projekte"
-                  className="btn-tactile inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
-                >
-                  Projekte ansehen
-                </a>
               </div>
             </div>
 
@@ -263,11 +316,16 @@ function Index() {
         </section>
 
         {/* Über mich & Quick Facts */}
-        <section id="ueber" className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16">
+        <section
+          id="ueber"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+        >
           <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
             <article className="surface-raised rounded-3xl p-7 sm:p-9 md:p-10">
-              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Über mich</h2>
-              <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
+                Über mich
+              </h2>
+              <p className="mt-5 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Junior Webentwickler mit IHK-Abschluss als Fachinformatiker für
                 Anwendungsentwicklung und praktischer Erfahrung in der Webentwicklung. Ich bringe
                 fundierte Kenntnisse in JavaScript, TypeScript, React, Node.js, Express und
@@ -304,9 +362,11 @@ function Index() {
         {/* Projekte */}
         <section
           id="projekte"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Projekte</h2>
+          <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
+            Projekte
+          </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {projects.map((project) => (
               <article
@@ -321,7 +381,7 @@ function Index() {
                     <span aria-hidden="true" className="glow-dot h-2 w-2 shrink-0 rounded-full" />
                   </div>
                   <h3 className="mt-5 text-2xl font-semibold tracking-tight">{project.title}</h3>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">
+                  <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">
                     {project.description}
                   </p>
                   <div className="mt-6 flex flex-wrap gap-2">
@@ -343,7 +403,7 @@ function Index() {
                     className="btn-tactile inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
                   >
                     <span>Live ansehen</span>
-                    <span aria-hidden="true" className="text-primary">
+                    <span aria-hidden="true" className="arrow-nudge text-primary">
                       →
                     </span>
                   </a>
@@ -356,9 +416,9 @@ function Index() {
         {/* IT-Werdegang & Praxis */}
         <section
           id="werdegang"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             IT-Werdegang &amp; Praxis
           </h2>
           <div className="mt-8 space-y-5">
@@ -404,8 +464,11 @@ function Index() {
         </section>
 
         {/* Skills */}
-        <section id="skills" className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
+        <section
+          id="skills"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+        >
+          <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Object.entries(skills).map(([group, items]) => (
               <div key={group} className="surface-raised rounded-3xl p-6">
@@ -435,12 +498,14 @@ function Index() {
         {/* Zertifikate, Sprachen & Weiterer Werdegang */}
         <section
           id="zertifikate"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
         >
           <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="space-y-6">
               <div className="surface-raised rounded-3xl p-7 md:p-8">
-                <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Zertifikate</h2>
+                <h2 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">
+                  Zertifikate
+                </h2>
                 <ul className="mt-6 space-y-3.5">
                   {certificates.map((cert) => (
                     <li key={cert} className="flex items-start gap-3 text-muted-foreground">
@@ -522,7 +587,7 @@ function Index() {
         {/* Kontakt */}
         <section
           id="kontakt"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-16"
         >
           <div className="surface-raised relative overflow-hidden rounded-[2rem] px-6 py-16 text-center md:px-12 md:py-24">
             <div
@@ -536,10 +601,10 @@ function Index() {
                 <span>Offen für Gespräche · Hamburg</span>
               </div>
 
-              <h2 className="mt-6 text-3xl font-semibold tracking-tight md:text-5xl">
+              <h2 className="mt-6 text-balance text-3xl font-semibold tracking-tight md:text-5xl">
                 Lassen Sie uns sprechen.
               </h2>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Ich freue mich über Anfragen zu Festanstellungen oder spannenden Projekten rund um
                 Frontend-, Full-Stack- und KI-gestützte Webentwicklung.
               </p>

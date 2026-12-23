@@ -47,6 +47,8 @@
 :root {
   color-scheme: light;
   --radius: 1.25rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --background: oklch(0.935 0.007 260);
   --foreground: oklch(0.21 0.02 262);
   --card: oklch(0.955 0.006 260);
@@ -109,13 +111,18 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     transition:
-      background-color 220ms ease-out,
-      color 220ms ease-out;
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+    color: var(--foreground);
   }
 
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
@@ -167,10 +174,10 @@
       -4px -4px 12px var(--shadow-light),
       inset 0 1px 0 var(--edge-highlight);
     transition:
-      transform 160ms ease-out,
-      box-shadow 180ms ease-out,
-      color 160ms ease-out,
-      border-color 160ms ease-out;
+      transform 150ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -200,9 +207,9 @@
       0 4px 10px var(--shadow-dark),
       inset 0 1px 1px oklch(1 0 0 / 32%);
     transition:
-      transform 160ms ease-out,
-      box-shadow 180ms ease-out,
-      filter 160ms ease-out;
+      transform 150ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      filter 150ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -236,6 +243,17 @@
     box-shadow: 0 0 12px var(--primary-glow);
   }
 
+  .theme-switch {
+    transition:
+      transform 140ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+
+  .theme-switch:active {
+    transform: scale(0.96);
+  }
+
   .theme-track-dark {
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-highlight) 100%);
     border: 1px solid oklch(1 0 0 / 16%);
@@ -243,16 +261,96 @@
       inset 2px 3px 6px oklch(0 0 0 / 28%),
       0 0 16px var(--primary-glow);
     transition:
-      background-color 200ms ease-out,
-      box-shadow 200ms ease-out,
-      border-color 200ms ease-out;
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
   }
 
   .theme-knob {
     transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 180ms ease-out,
-      box-shadow 180ms ease-out;
+      transform 200ms var(--ease-in-out),
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .theme-knob-dark {
+    background-color: var(--background);
+    color: var(--primary-highlight);
+    box-shadow:
+      0 2px 6px oklch(0 0 0 / 45%),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
+  }
+
+  .nav-pill-link {
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      transform 140ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-pill-link:hover {
+      background-color: color-mix(in oklch, var(--card) 75%, transparent);
+      color: var(--foreground);
+    }
+  }
+
+  .nav-pill-link:active {
+    transform: scale(0.97);
+  }
+
+  .nav-pill-link[data-active="true"] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+      3px 4px 10px var(--shadow-dark),
+      -2px -2px 6px var(--shadow-light),
+      inset 0 1px 0 var(--edge-highlight);
+  }
+
+  .brand-link {
+    transition:
+      transform 150ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+
+  .brand-link:active {
+    transform: scale(0.97);
+  }
+
+  .arrow-nudge {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-tactile:hover .arrow-nudge {
+      transform: translateX(3px);
+    }
+  }
+
+  .readout-text {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+    transition:
+      opacity 180ms var(--ease-out),
+      filter 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      filter: blur(2px);
+      transform: translateY(2px);
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -264,19 +362,30 @@
   body,
   .btn-tactile,
   .btn-accent,
+  .theme-switch,
   .theme-track-dark,
-  .theme-knob {
+  .theme-knob,
+  .nav-pill-link,
+  .brand-link,
+  .arrow-nudge,
+  .readout-text {
     transition:
-      color 160ms ease-out,
-      background-color 160ms ease-out,
-      opacity 160ms ease-out,
-      border-color 160ms ease-out;
+      color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      opacity 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
   }
 
   .btn-tactile:hover,
   .btn-tactile:active,
   .btn-accent:hover,
-  .btn-accent:active {
+  .btn-accent:active,
+  .theme-switch:active,
+  .nav-pill-link:active,
+  .brand-link:active,
+  .btn-tactile:hover .arrow-nudge,
+  .readout-text {
     transform: none;
+    filter: none;
   }
 }

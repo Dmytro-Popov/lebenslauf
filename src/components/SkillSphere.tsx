@@ -67,7 +67,10 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
             active ? "glow-dot" : "bg-muted-foreground/45"
           }`}
         />
-        <span className={active ? "font-mono text-foreground" : ""}>
+        <span
+          key={active ?? "idle"}
+          className={`readout-text ${active ? "font-mono text-foreground" : ""}`}
+        >
           {active ? active : "Technologien, mit denen ich arbeite"}
         </span>
       </p>
