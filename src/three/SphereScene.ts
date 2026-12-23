@@ -1,0 +1,156 @@
+/**
+ * SphereScene — оркестратор: собирает камеру, точки, линии, слова и ввод.
+ * Каждый подкомпонент отвечает только за себя (SRP), сцена их связывает.
+ */
+import * as THREE from "three";
+import { AnimationLoop } from "./AnimationLoop";
+import { CameraController } from "./CameraController";
+import { MouseController } from "./MouseController";
+import { ParticleSphere } from "./ParticleSphere";
+import { SkillsManager } from "./SkillsManager";
+import { lerp, themeColor } from "./Utils";
+
+export interface SphereSceneOptions {
+  container: HTMLElement;
+  skills: string[];
+  onSkillClick?: (skill: string) => void;
+}
+
+const RADIUS = 2;
+
+export class SphereScene {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly group = new THREE.Group();
+  private readonly cameraController: CameraController;
+  private readonly particles: ParticleSphere;
+  private readonly skills: SkillsManager;
+  private readonly mouse: MouseController;
+  private readonly loop: AnimationLoop;
+  private readonly resizeObserver: ResizeObserver;
+  private readonly container: HTMLElement;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly localRay = new THREE.Ray();
+  private readonly tmpQuat = new THREE.Quaternion();
+  private readonly axisX = new THREE.Vector3(1, 0, 0);
+  private readonly axisY = new THREE.Vector3(0, 1, 0);
+
+  constructor(options: SphereSceneOptions) {
+    this.container = options.container;
+
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const pointCount = isMobile ? 400 : 1200;
+    const pointSize = isMobile ? 0.05 : 0.042;
+
+    const dotColor = themeColor("--foreground", "#0f172a");
+    const accentColor = themeColor("--primary", "#2563eb");
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setClearAlpha(0);
+    this.container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.style.display = "block";
+    this.renderer.domElement.style.width = "100%";
+    this.renderer.domElement.style.height = "100%";
+    this.renderer.domElement.style.touchAction = "none";
+    this.renderer.domElement.style.cursor = "grab";
+
+    this.cameraController = new CameraController(RADIUS * 3.1);
+
+    this.particles = new ParticleSphere(pointCount, RADIUS, dotColor, pointSize);
+    this.skills = new SkillsManager({
+      skills: options.skills,
+      radius: RADIUS,
+      color: dotColor,
+      accentColor,
+      onSkillClick: options.onSkillClick,
+    });
+
+    this.group.add(this.particles.object, this.skills.object);
+    this.scene.add(this.group);
+
+    this.mouse = new MouseController(this.container, {
+      onClick: () => this.skills.handleClick(),
+    });
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(this.container);
+    this.resize();
+
+    this.loop = new AnimationLoop((delta) => this.render(delta));
+    this.loop.start();
+  }
+
+  private resize(): void {
+    const { clientWidth: width, clientHeight: height } = this.container;
+    if (!width || !height) return;
+    this.renderer.setSize(width, height, false);
+    this.cameraController.resize(width, height);
+  }
+
+  /** Поворот вокруг оси в мировых координатах (экранных), а не локальных. */
+  private rotateWorld(axis: THREE.Vector3, angle: number): void {
+    if (!angle) return;
+    this.tmpQuat.setFromAxisAngle(axis, angle);
+    this.group.quaternion.premultiply(this.tmpQuat);
+  }
+
+  private render(delta: number): void {
+    this.mouse.update();
+
+    const dragging = this.mouse.isDragging;
+
+    // Вращаем кватернионами в мировых осях экрана — иначе при перевороте
+    // сферы (rotation.x > 90°) горизонтальное вращение инвертируется.
+    if (dragging) {
+      this.rotateWorld(this.axisY, this.mouse.dragDelta.x);
+      this.rotateWorld(this.axisX, this.mouse.dragDelta.y);
+      this.mouse.dragDelta.set(0, 0);
+    } else {
+      // Медленное «дорогое» вращение.
+      this.rotateWorld(this.axisY, 0.0012 * delta);
+      this.rotateWorld(this.axisX, 0.00012 * delta);
+    }
+
+    // Мягкий параллакс: сфера лишь слегка наклоняется за курсором.
+    // Во время drag параллакс отключаем, чтобы не мешать управлению.
+    const targetTiltX = dragging ? 0 : -this.mouse.smooth.y * 0.22;
+    const targetTiltY = dragging ? 0 : this.mouse.smooth.x * 0.22;
+    this.group.position.x = lerp(this.group.position.x, targetTiltY * 0.15, 0.05);
+    this.group.position.y = lerp(this.group.position.y, -targetTiltX * 0.15, 0.05);
+    this.scene.rotation.x = lerp(this.scene.rotation.x, targetTiltX, 0.06);
+    this.scene.rotation.y = lerp(this.scene.rotation.y, targetTiltY, 0.06);
+
+    const hovering = this.mouse.isActive
+      ? this.skills.updatePointer(this.mouse.pointer, this.cameraController.camera)
+      : (this.skills.clearPointer(), false);
+    this.renderer.domElement.style.cursor = dragging
+      ? "grabbing"
+      : (hovering ? "pointer" : "grab");
+
+    // Точки расступаются от луча курсора (луч переводим в локальные координаты группы).
+    if (this.mouse.isActive) {
+      this.group.updateWorldMatrix(true, false);
+      this.raycaster.setFromCamera(this.mouse.pointer, this.cameraController.camera);
+      this.localRay.copy(this.raycaster.ray).applyMatrix4(
+        this.group.matrixWorld.clone().invert(),
+      );
+      this.particles.update(this.localRay);
+    } else {
+      this.particles.update(null);
+    }
+
+    this.skills.update();
+    this.renderer.render(this.scene, this.cameraController.camera);
+  }
+
+  dispose(): void {
+    this.loop.stop();
+    this.resizeObserver.disconnect();
+    this.mouse.dispose();
+    this.particles.dispose();
+    this.skills.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}
