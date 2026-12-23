@@ -36,67 +36,6 @@ export function fibonacciSphere(count: number, radius: number): THREE.Vector3[] 
   return points;
 }
 
-export type Pair = [number, number];
-
-/**
- * Поиск k ближайших соседей через равномерную пространственную сетку
- * (spatial hashing) — O(n) вместо O(n^2). Возвращает уникальные пары индексов.
- */
-export function nearestNeighbourPairs(
-  points: THREE.Vector3[],
-  neighbours: number,
-  maxDistance: number,
-): Pair[] {
-  const cell = maxDistance;
-  const grid = new Map<string, number[]>();
-  const key = (x: number, y: number, z: number) => `${x}|${y}|${z}`;
-  const cellOf = (v: number) => Math.floor(v / cell);
-
-  points.forEach((p, i) => {
-    const k = key(cellOf(p.x), cellOf(p.y), cellOf(p.z));
-    const bucket = grid.get(k);
-    if (bucket) bucket.push(i);
-    else grid.set(k, [i]);
-  });
-
-  const seen = new Set<string>();
-  const pairs: Pair[] = [];
-  const candidates: { index: number; distance: number }[] = [];
-
-  for (let i = 0; i < points.length; i++) {
-    const p = points[i];
-    const cx = cellOf(p.x);
-    const cy = cellOf(p.y);
-    const cz = cellOf(p.z);
-    candidates.length = 0;
-
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          const bucket = grid.get(key(cx + dx, cy + dy, cz + dz));
-          if (!bucket) continue;
-          for (const j of bucket) {
-            if (j === i) continue;
-            const distance = p.distanceTo(points[j]);
-            if (distance <= maxDistance) candidates.push({ index: j, distance });
-          }
-        }
-      }
-    }
-
-    candidates.sort((a, b) => a.distance - b.distance);
-    for (let n = 0; n < Math.min(neighbours, candidates.length); n++) {
-      const j = candidates[n].index;
-      const id = i < j ? `${i}-${j}` : `${j}-${i}`;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      pairs.push([i, j]);
-    }
-  }
-
-  return pairs;
-}
-
 /**
  * Приводит любое валидное CSS-значение цвета (включая oklch из дизайн-системы)
  * к hex-строке, понятной Three.js. Использует canvas как разрешатель цвета.

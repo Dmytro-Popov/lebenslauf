@@ -28,13 +28,16 @@ export class SphereScene {
   private readonly mouse: MouseController;
   private readonly loop: AnimationLoop;
   private readonly resizeObserver: ResizeObserver;
+  private readonly visibilityObserver: IntersectionObserver;
   private readonly themeObserver: MutationObserver;
   private readonly reducedMotionQuery: MediaQueryList;
   private prefersReducedMotion: boolean;
+  private isVisible = true;
   private readonly container: HTMLElement;
   private readonly raycaster = new THREE.Raycaster();
   private readonly localRay = new THREE.Ray();
   private readonly tmpQuat = new THREE.Quaternion();
+  private readonly tmpMat4 = new THREE.Matrix4();
   private readonly axisX = new THREE.Vector3(1, 0, 0);
   private readonly axisY = new THREE.Vector3(0, 1, 0);
 
@@ -55,10 +58,12 @@ export class SphereScene {
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
-    this.renderer.domElement.style.touchAction = "none";
+    this.renderer.domElement.style.touchAction = window.matchMedia("(pointer: coarse)").matches
+      ? "pan-y"
+      : "none";
     this.renderer.domElement.style.cursor = "grab";
 
-    this.cameraController = new CameraController(RADIUS * 3.1);
+    this.cameraController = new CameraController(RADIUS * 2.98);
 
     this.particles = new ParticleSphere(pointCount, RADIUS, dotColor, pointSize);
     this.skills = new SkillsManager({
@@ -91,7 +96,27 @@ export class SphereScene {
     this.reducedMotionQuery.addEventListener("change", this.handleReducedMotionChange);
 
     this.loop = new AnimationLoop((delta) => this.render(delta));
-    this.loop.start();
+
+    this.visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        this.isVisible = entries[0]?.isIntersecting ?? true;
+        this.syncLoopState();
+      },
+      { threshold: 0.01 },
+    );
+    this.visibilityObserver.observe(this.container);
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+
+    this.syncLoopState();
+  }
+
+  private handleVisibilityChange = (): void => {
+    this.syncLoopState();
+  };
+
+  private syncLoopState(): void {
+    if (this.isVisible && !document.hidden) this.loop.start();
+    else this.loop.stop();
   }
 
   private handleReducedMotionChange = (event: MediaQueryListEvent): void => {
@@ -155,7 +180,9 @@ export class SphereScene {
     if (this.mouse.isActive) {
       this.group.updateWorldMatrix(true, false);
       this.raycaster.setFromCamera(this.mouse.pointer, this.cameraController.camera);
-      this.localRay.copy(this.raycaster.ray).applyMatrix4(this.group.matrixWorld.clone().invert());
+      this.localRay
+        .copy(this.raycaster.ray)
+        .applyMatrix4(this.tmpMat4.copy(this.group.matrixWorld).invert());
       this.particles.update(this.localRay);
     } else {
       this.particles.update(null);
@@ -168,7 +195,9 @@ export class SphereScene {
   dispose(): void {
     this.loop.stop();
     this.resizeObserver.disconnect();
+    this.visibilityObserver.disconnect();
     this.themeObserver.disconnect();
+    document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     this.reducedMotionQuery.removeEventListener("change", this.handleReducedMotionChange);
     this.mouse.dispose();
     this.particles.dispose();

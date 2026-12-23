@@ -3,6 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SkillSphere } from "@/components/SkillSphere";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+const EMAIL = "dmytro.ppv.23@gmail.com";
+const GITHUB_URL = "https://github.com/Dmytro-Popov";
+const LINKEDIN_URL = "https://www.linkedin.com/in/dmytro-popov-dev";
+
 const NAV_ITEMS = [
   { href: "#ueber", label: "Über mich" },
   { href: "#projekte", label: "Projekte" },
@@ -39,33 +43,94 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function ExternalArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M7 17 17 7M7 7h10v10" />
+    </svg>
+  );
+}
+
 function Index() {
   const [activeSection, setActiveSection] = useState<string>("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(
+    const heroEl = document.querySelector("#top");
+    const sectionEls = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(
       (el): el is Element => el !== null,
     );
-    if (!sections.length) return;
+    const targets = heroEl ? [heroEl, ...sectionEls] : sectionEls;
+    if (!targets.length) return;
+
+    const visibleRatios = new Map<string, number>();
+
+    const updateActive = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+        setActiveSection("#kontakt");
+        return;
+      }
+
+      let bestId = "";
+      let bestRatio = 0;
+      visibleRatios.forEach((ratio, id) => {
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestId = id;
+        }
+      });
+
+      if (bestId === "top") {
+        setActiveSection("");
+      } else if (bestId) {
+        setActiveSection(`#${bestId}`);
+      }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(`#${visible[0].target.id}`);
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleRatios.set(entry.target.id, entry.intersectionRatio);
+          } else {
+            visibleRatios.delete(entry.target.id);
+          }
         }
+        updateActive();
       },
       {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
+        rootMargin: "-18% 0px -45% 0px",
+        threshold: [0, 0.1, 0.25, 0.5, 0.75],
       },
     );
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    targets.forEach((el) => observer.observe(el));
+    window.addEventListener("scroll", updateActive, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActive);
+    };
   }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback: open mailto if clipboard API is unavailable.
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
 
   const projects = [
     {
@@ -75,20 +140,29 @@ function Index() {
         "Web-App mit KI-Chat-Assistenten, die die Orientierung in der deutschen Bürokratie durch interaktive Dienstekarten, fertige Lebensszenarien und persönliches Fortschritts-Tracking vereinfacht.",
       tags: ["React", "TypeScript", "Tailwind CSS", "KI-Chat-Assistent"],
       href: "https://dkompass.netlify.app/",
+      repoHref: "https://github.com/Dmytro-Popov/dkompass-frontend",
+      image: "/projects/dkompass.jpg",
+      imageAlt:
+        "Vorschau von DKompass – Startseite mit dem digitalen Begleiter Kompi und Navigation zu Dienstegraf und Leistungen",
     },
     {
       title: "Poké Arena Battle",
       meta: "Webprojekt",
       description:
         "Interaktive Web-App rund um Pokémon-Kämpfe mit dynamischer Benutzeroberfläche, Kampfablauf-Logik und externer API-Anbindung.",
-      tags: ["Web-App", "Frontend", "REST-API", "Interactive UI"],
+      tags: ["JavaScript", "Frontend", "REST-API", "Interactive UI"],
       href: "https://poke-arena-battle.netlify.app/",
+      repoHref: "https://github.com/Dmytro-Popov/pokemon-battle-frontend",
+      image: "/projects/poke-arena.png",
+      imageAlt:
+        "Vorschau von Poké Arena Battle – Retro-Kampfarena mit Teamauswahl, Start-Battle-Button und Rangliste",
     },
   ];
 
   const details = [
     { label: "Standort", value: "Hamburg" },
     { label: "Abschluss", value: "Fachinformatiker AE (IHK)" },
+    { label: "Fokus", value: "Frontend · Full-Stack · GenAI" },
     { label: "Führerschein", value: "Klasse B" },
   ];
 
@@ -204,23 +278,31 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Skip link for keyboard users */}
+      <a
+        href="#main-content"
+        className="btn-accent sr-only rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+      >
+        Zum Inhalt springen
+      </a>
+
       {/* Floating pill nav */}
-      <header className="pointer-events-none sticky top-0 z-40 pt-5">
-        <div className="mx-auto w-[92%] max-w-[1600px] px-2 sm:px-6">
-          <nav className="nav-dock pointer-events-auto flex items-center justify-between gap-4 rounded-full py-2.5 pr-2.5 pl-4 sm:py-3 sm:pr-3 sm:pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <header className="no-print pointer-events-none sticky top-0 z-40 pt-5">
+        <div className="mx-auto w-[92%] max-w-6xl px-2 sm:px-6">
+          <nav
+            aria-label="Hauptnavigation"
+            className="nav-dock pointer-events-auto flex items-center justify-between gap-4 rounded-full py-2 pr-2 pl-3 sm:py-2.5 sm:pr-2.5 sm:pl-4 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+          >
             <a
               href="#top"
               aria-label="Dmytro Popov – Startseite"
               title="Dmytro Popov"
-              className="brand-monogram inline-flex h-10 w-10 shrink-0 items-center justify-center justify-self-start rounded-full font-mono text-sm font-semibold tracking-tight text-foreground"
+              className="brand-monogram inline-flex h-11 w-11 shrink-0 items-center justify-center justify-self-start rounded-full font-mono text-sm font-semibold tracking-tight text-foreground"
             >
               D<span className="text-primary">P</span>
             </a>
 
-            <div
-              aria-label="Hauptnavigation"
-              className="hidden items-center gap-2 justify-self-center lg:flex"
-            >
+            <div className="hidden items-center gap-1 justify-self-center lg:flex">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.href;
                 return (
@@ -228,8 +310,8 @@ function Index() {
                     key={item.href}
                     href={item.href}
                     data-active={isActive ? "true" : undefined}
-                    aria-current={isActive ? "true" : undefined}
-                    className="nav-dock-link px-4 py-2 text-sm font-medium text-muted-foreground"
+                    aria-current={isActive ? "location" : undefined}
+                    className="nav-dock-link px-3.5 py-2.5 text-sm font-medium text-muted-foreground"
                   >
                     {item.label}
                   </a>
@@ -237,12 +319,12 @@ function Index() {
               })}
             </div>
 
-            <div className="flex items-center gap-3.5 justify-self-end">
+            <div className="flex items-center gap-3 justify-self-end">
               <ThemeToggle />
               <span aria-hidden="true" className="h-5 w-px bg-border" />
               <a
-                href="mailto:dmytro.ppv.23@gmail.com"
-                className="nav-cta inline-flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 text-sm font-medium whitespace-nowrap"
+                href={`mailto:${EMAIL}`}
+                className="nav-cta inline-flex min-h-11 items-center gap-2.5 rounded-full py-1.5 pr-1.5 pl-4 text-sm font-medium whitespace-nowrap"
               >
                 <span>E-Mail</span>
                 <span className="nav-cta-orb inline-flex h-8 w-8 items-center justify-center rounded-full">
@@ -251,12 +333,13 @@ function Index() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={2.2}
+                    strokeWidth={2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="nav-cta-arrow h-4 w-4"
+                    className="h-4 w-4"
                   >
-                    <path d="M7 17 17 7M7 7h10v10" />
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
                 </span>
               </a>
@@ -265,13 +348,13 @@ function Index() {
         </div>
       </header>
 
-      <main>
-        {/* Mobile/Tablet Quick Nav */}
+      <main id="main-content">
+        {/* Sticky Mobile/Tablet Quick Nav */}
         <nav
           aria-label="Schnellnavigation"
-          className="mx-auto w-[92%] max-w-[1600px] px-2 pt-3 sm:px-6 lg:hidden"
+          className="no-print sticky top-[82px] z-30 mx-auto w-[92%] max-w-6xl px-2 pt-2.5 sm:px-6 lg:hidden"
         >
-          <div className="nav-dock-sub no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full px-2 py-1">
+          <div className="nav-dock-sub nav-scroll-fade no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full px-3 py-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.href;
               return (
@@ -279,8 +362,8 @@ function Index() {
                   key={item.href}
                   href={item.href}
                   data-active={isActive ? "true" : undefined}
-                  aria-current={isActive ? "true" : undefined}
-                  className="nav-dock-link shrink-0 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:text-sm"
+                  aria-current={isActive ? "location" : undefined}
+                  className="nav-dock-link shrink-0 px-3 py-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:text-sm"
                 >
                   {item.label}
                 </a>
@@ -292,29 +375,35 @@ function Index() {
         {/* Hero */}
         <section
           id="top"
-          className="scroll-mt-20 mx-auto w-[92%] max-w-[1600px] px-2 pt-10 pb-20 sm:px-6 md:pt-20 md:pb-24"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 pt-8 pb-16 sm:px-6 lg:pt-12 lg:pb-20"
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-10">
             <div className="min-w-0">
-              <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl">
+              <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-[3.5rem]">
                 Dmytro Popov —<br />
                 <span className="text-muted-foreground">
                   Frontend- &amp; Full-Stack-Entwicklung.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf JavaScript,
                 TypeScript, React, Node.js und KI-gestützte Webanwendungen. Strukturiert,
                 anpassungsfähig und lösungsorientiert — bereit für spannende Projekte in Ihrem Team.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3.5">
+              <div className="no-print mt-8 flex flex-wrap gap-3.5">
                 <a
                   href="#kontakt"
-                  className="btn-accent inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
+                  className="btn-accent inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
                 >
                   Kontakt aufnehmen
+                </a>
+                <a
+                  href="#projekte"
+                  className="btn-tactile inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  Projekte ansehen
                 </a>
               </div>
             </div>
@@ -328,9 +417,9 @@ function Index() {
         {/* Über mich & Eckdaten */}
         <section
           id="ueber"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 py-12 sm:px-6 md:py-16"
         >
-          <div className="grid items-start gap-6 lg:grid-cols-[1.65fr_1fr]">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
             <article className="surface-raised rounded-2xl p-7 sm:p-9">
               <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
                 Über mich
@@ -352,7 +441,7 @@ function Index() {
                 {details.map((detail) => (
                   <div
                     key={detail.label}
-                    className="flex items-baseline justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                    className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0"
                   >
                     <dt className="text-sm text-muted-foreground">{detail.label}</dt>
                     <dd className="text-right text-sm font-medium text-foreground">
@@ -361,6 +450,50 @@ function Index() {
                   </div>
                 ))}
               </dl>
+
+              <div className="no-print mt-6 flex flex-wrap gap-2.5 border-t border-border pt-5">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <span>GitHub</span>
+                  <ExternalArrowIcon className="h-3.5 w-3.5 text-primary" />
+                  <span className="sr-only"> (öffnet in neuem Tab)</span>
+                </a>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <span>LinkedIn</span>
+                  <ExternalArrowIcon className="h-3.5 w-3.5 text-primary" />
+                  <span className="sr-only"> (öffnet in neuem Tab)</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn-tactile inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5 text-primary"
+                  >
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <path d="M6 9V3h12v6" />
+                    <rect x="6" y="14" width="12" height="8" rx="1" />
+                  </svg>
+                  <span>Als PDF drucken</span>
+                </button>
+              </div>
             </aside>
           </div>
         </section>
@@ -368,7 +501,7 @@ function Index() {
         {/* Projekte */}
         <section
           id="projekte"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 py-12 sm:px-6 md:py-16"
         >
           <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             Projekte
@@ -377,46 +510,68 @@ function Index() {
             {projects.map((project) => (
               <article
                 key={project.title}
-                className="surface-raised flex flex-col justify-between rounded-2xl p-7 sm:p-8"
+                className="surface-raised flex flex-col overflow-hidden rounded-2xl"
               >
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">{project.meta}</p>
-                  <h3 className="mt-3 text-2xl font-semibold tracking-tight">{project.title}</h3>
-                  <p className="mt-3 max-w-[60ch] text-pretty leading-relaxed text-muted-foreground">
-                    {project.description}
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="tag-chip rounded-full px-3 py-1 text-xs font-medium text-muted-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block aspect-[16/10] w-full overflow-hidden border-b border-border bg-surface-recessed"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
+                  />
+                </a>
+
+                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">{project.meta}</p>
+                    <h3 className="mt-2.5 text-2xl font-semibold tracking-tight">
+                      {project.title}
+                    </h3>
+                    <p className="mt-3 max-w-[60ch] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      {project.description}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="tag-chip rounded-full px-3 py-1 text-xs font-medium text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="mt-8">
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-tactile inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
-                  >
-                    <span>Live ansehen</span>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="arrow-nudge h-4 w-4 text-primary"
+
+                  <div className="no-print mt-7 flex flex-wrap gap-3">
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-tactile inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
                     >
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </a>
+                      <span>Live ansehen</span>
+                      <ExternalArrowIcon className="arrow-nudge h-4 w-4 text-primary" />
+                      <span className="sr-only"> ({project.title}, öffnet in neuem Tab)</span>
+                    </a>
+                    <a
+                      href={project.repoHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-tactile inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium"
+                    >
+                      <span>GitHub</span>
+                      <ExternalArrowIcon className="arrow-nudge h-4 w-4 text-muted-foreground" />
+                      <span className="sr-only">
+                        {" "}
+                        (Quellcode von {project.title}, öffnet in neuem Tab)
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </article>
             ))}
@@ -426,7 +581,7 @@ function Index() {
         {/* IT-Werdegang & Praxis */}
         <section
           id="werdegang"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 py-12 sm:px-6 md:py-16"
         >
           <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             IT-Werdegang &amp; Praxis
@@ -435,7 +590,7 @@ function Index() {
             {career.map((item) => (
               <article
                 key={item.role + item.period}
-                className="grid gap-5 p-6 sm:p-8 md:grid-cols-[220px_1fr]"
+                className="grid gap-5 p-6 sm:p-8 md:grid-cols-[200px_1fr]"
               >
                 <div className="flex flex-col items-start gap-1.5">
                   <div className="font-mono text-xs tabular-nums text-foreground">
@@ -466,7 +621,7 @@ function Index() {
         {/* Skills */}
         <section
           id="skills"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 py-12 sm:px-6 md:py-16"
         >
           <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -493,7 +648,7 @@ function Index() {
         {/* Zertifikate, Sprachen & Weiterer Werdegang */}
         <section
           id="zertifikate"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 py-12 sm:px-6 md:py-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 py-12 sm:px-6 md:py-16"
         >
           <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="space-y-6">
@@ -550,7 +705,7 @@ function Index() {
                         <span
                           key={step}
                           className={`h-1.5 flex-1 rounded-full ${
-                            step <= lang.steps ? "bg-primary" : "bg-border"
+                            step <= lang.steps ? "bg-primary" : "bg-foreground/15"
                           }`}
                         />
                       ))}
@@ -565,7 +720,7 @@ function Index() {
         {/* Kontakt */}
         <section
           id="kontakt"
-          className="scroll-mt-24 mx-auto w-[92%] max-w-[1600px] px-2 pt-12 pb-20 sm:px-6 md:pt-16"
+          className="scroll-mt-24 mx-auto w-[92%] max-w-6xl px-2 pt-12 pb-20 sm:px-6 md:pt-16"
         >
           <div className="surface-raised rounded-2xl px-6 py-14 text-center md:px-12 md:py-20">
             <h2 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">
@@ -578,26 +733,71 @@ function Index() {
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
               <a
-                href="mailto:dmytro.ppv.23@gmail.com"
-                className="btn-accent rounded-full px-7 py-3 text-sm font-semibold"
+                href={`mailto:${EMAIL}`}
+                className="btn-accent inline-flex min-h-11 items-center rounded-full px-7 py-3 text-sm font-semibold"
               >
-                dmytro.ppv.23@gmail.com
+                {EMAIL}
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyEmail()}
+                aria-live="polite"
+                className="no-print btn-tactile inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+              >
+                {copied ? (
+                  <>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-primary"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span>Kopiert</span>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-muted-foreground"
+                    >
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <span>E-Mail kopieren</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full px-6 py-3 text-sm font-medium"
+              >
+                <span>LinkedIn</span>
+                <ExternalArrowIcon className="h-4 w-4 text-muted-foreground" />
+                <span className="sr-only"> (öffnet in neuem Tab)</span>
               </a>
               <a
-                href="https://www.linkedin.com/in/dmytro-popov-dev"
+                href={GITHUB_URL}
                 target="_blank"
-                rel="noreferrer"
-                className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
+                rel="noopener noreferrer"
+                className="btn-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full px-6 py-3 text-sm font-medium"
               >
-                LinkedIn
-              </a>
-              <a
-                href="https://github.com/Dmytro-Popov"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-tactile rounded-full px-6 py-3 text-sm font-medium"
-              >
-                GitHub
+                <span>GitHub</span>
+                <ExternalArrowIcon className="h-4 w-4 text-muted-foreground" />
+                <span className="sr-only"> (öffnet in neuem Tab)</span>
               </a>
             </div>
           </div>
@@ -605,13 +805,13 @@ function Index() {
       </main>
 
       <footer className="border-t border-border py-8">
-        <div className="mx-auto flex w-[92%] max-w-[1600px] items-center justify-between gap-4 px-2 text-sm text-muted-foreground sm:px-6">
+        <div className="mx-auto flex w-[92%] max-w-6xl items-center justify-between gap-4 px-2 text-sm text-muted-foreground sm:px-6">
           <span>© {new Date().getFullYear()} Dmytro Popov. Alle Rechte vorbehalten.</span>
           <a
             href="#top"
             aria-label="Nach oben"
             title="Nach oben"
-            className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground"
+            className="btn-tactile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground"
           >
             <svg
               aria-hidden="true"

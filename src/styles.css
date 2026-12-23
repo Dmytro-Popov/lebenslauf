@@ -58,16 +58,16 @@
   --secondary-foreground: oklch(0.23 0.02 262);
   --muted: oklch(0.892 0.009 260);
   --muted-foreground: oklch(0.45 0.022 260);
-  --primary: oklch(0.64 0.205 34);
-  --primary-highlight: oklch(0.73 0.175 42);
+  --primary: oklch(0.54 0.205 34);
+  --primary-highlight: oklch(0.61 0.19 38);
   --primary-foreground: oklch(0.99 0.003 45);
-  --primary-glow: oklch(0.64 0.205 34 / 30%);
+  --primary-glow: oklch(0.54 0.205 34 / 28%);
   --accent: oklch(0.905 0.008 260);
   --accent-foreground: oklch(0.21 0.02 262);
   --border: oklch(0.21 0.02 262 / 9%);
   --input: oklch(0.21 0.02 262 / 14%);
   --edge-highlight: oklch(1 0 0 / 85%);
-  --ring: oklch(0.64 0.205 34 / 55%);
+  --ring: var(--primary);
   --shadow-dark: oklch(0.62 0.018 262 / 34%);
   --shadow-light: oklch(1 0 0 / 88%);
 }
@@ -85,14 +85,14 @@
   --muted-foreground: oklch(0.69 0.016 260);
   --primary: oklch(0.685 0.195 36);
   --primary-highlight: oklch(0.765 0.155 43);
-  --primary-foreground: oklch(0.985 0.004 45);
+  --primary-foreground: oklch(0.15 0.018 36);
   --primary-glow: oklch(0.685 0.195 36 / 38%);
   --accent: oklch(0.285 0.018 262);
   --accent-foreground: oklch(0.95 0.008 260);
   --border: oklch(1 0 0 / 7%);
   --input: oklch(1 0 0 / 12%);
   --edge-highlight: oklch(1 0 0 / 8%);
-  --ring: oklch(0.685 0.195 36 / 60%);
+  --ring: var(--primary);
   --shadow-dark: oklch(0.08 0.015 262 / 78%);
   --shadow-light: oklch(0.36 0.016 262 / 40%);
 }
@@ -134,7 +134,7 @@
       var(--card) 0%,
       color-mix(in oklch, var(--card) 92%, var(--background)) 100%
     );
-    border: 1px solid var(--edge-highlight);
+    border: 1px solid var(--border);
     box-shadow:
       8px 10px 24px color-mix(in oklch, var(--shadow-dark) 75%, transparent),
       -4px -4px 14px color-mix(in oklch, var(--shadow-light) 75%, transparent),
@@ -248,35 +248,93 @@
     transform: scale(0.96);
   }
 
-  .theme-track-dark {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-highlight) 100%);
-    border: 1px solid oklch(1 0 0 / 16%);
+  .theme-track {
+    background: var(--surface-recessed);
+    border: 1px solid var(--border);
     box-shadow:
-      inset 2px 3px 6px oklch(0 0 0 / 28%),
-      0 0 16px var(--primary-glow);
+      inset 4px 5px 10px var(--shadow-dark),
+      inset -3px -3px 8px var(--shadow-light);
     transition:
       background-color 180ms var(--ease-out),
       box-shadow 180ms var(--ease-out),
       border-color 180ms var(--ease-out);
   }
 
+  .dark .theme-track {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-highlight) 100%);
+    border: 1px solid oklch(1 0 0 / 16%);
+    box-shadow:
+      inset 2px 3px 6px oklch(0 0 0 / 28%),
+      0 0 16px var(--primary-glow);
+  }
+
   .theme-knob {
+    transform: translateX(0);
+    background: linear-gradient(
+      145deg,
+      var(--card) 0%,
+      color-mix(in oklch, var(--card) 92%, var(--background)) 100%
+    );
+    border: 1px solid var(--edge-highlight);
+    color: var(--primary);
+    box-shadow:
+      6px 8px 16px var(--shadow-dark),
+      -4px -4px 12px var(--shadow-light),
+      inset 0 1px 0 var(--edge-highlight);
     transition:
       transform 200ms var(--ease-in-out),
       background-color 180ms var(--ease-out),
       box-shadow 180ms var(--ease-out);
   }
 
-  .theme-knob-dark {
-    background-color: var(--background);
+  .dark .theme-knob {
+    transform: translateX(1.25rem);
+    background: var(--background);
+    border-color: oklch(1 0 0 / 10%);
     color: var(--primary-highlight);
     box-shadow:
       0 2px 6px oklch(0 0 0 / 45%),
       inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
+  .theme-icon-sun {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  .dark .theme-icon-sun {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  .theme-icon-moon {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  .dark .theme-icon-moon {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  .theme-glyph-moon {
+    display: none;
+  }
+
+  .dark .theme-glyph-moon {
+    display: block;
+  }
+
+  .theme-glyph-sun {
+    display: block;
+  }
+
+  .dark .theme-glyph-sun {
+    display: none;
+  }
+
   .nav-dock {
-    background: color-mix(in oklch, var(--card) 52%, transparent);
+    background: color-mix(in oklch, var(--card) 68%, transparent);
     backdrop-filter: blur(20px) saturate(150%);
     border: 1px solid var(--border);
     box-shadow:
@@ -285,12 +343,29 @@
   }
 
   .nav-dock-sub {
-    background: color-mix(in oklch, var(--card) 48%, transparent);
+    background: color-mix(in oklch, var(--card) 64%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
     border: 1px solid var(--edge-highlight);
     box-shadow:
       0 6px 18px color-mix(in oklch, var(--shadow-dark) 60%, transparent),
       inset 0 1px 0 var(--edge-highlight);
+  }
+
+  .nav-scroll-fade {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 12px,
+      #000 calc(100% - 16px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 12px,
+      #000 calc(100% - 16px),
+      transparent 100%
+    );
   }
 
   .nav-dock-link {
@@ -458,7 +533,7 @@
   .btn-tactile,
   .btn-accent,
   .theme-switch,
-  .theme-track-dark,
+  .theme-track,
   .theme-knob,
   .nav-dock-link,
   .nav-dock-link::after,
@@ -487,5 +562,67 @@
   .readout-text {
     transform: none;
     filter: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  .dark {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  header,
+  .no-print,
+  .skill-sphere-wrap,
+  footer {
+    display: none !important;
+  }
+
+  main,
+  section {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  .surface-raised,
+  .surface-raised-sm,
+  .tag-chip {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    color: #111827 !important;
+  }
+
+  article,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .text-muted-foreground {
+    color: #4b5563 !important;
+  }
+
+  .text-primary {
+    color: #b53a1b !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.75rem;
+    color: #4b5563;
+    word-break: break-all;
   }
 }

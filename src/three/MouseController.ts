@@ -16,8 +16,11 @@ export class MouseController {
   private active = false;
   private dragging = false;
   private activePointerId: number | null = null;
+  private touchDragDecided: "pending" | "horizontal" | "vertical" = "pending";
   private lastX = 0;
   private lastY = 0;
+  private startX = 0;
+  private startY = 0;
   private dragTotal = 0;
   private suppressClick = false;
 
@@ -44,11 +47,22 @@ export class MouseController {
     this.target.set(x, y);
     this.active = true;
     this.activePointerId = event.pointerId;
-    this.dragging = true;
     this.lastX = event.clientX;
     this.lastY = event.clientY;
+    this.startX = event.clientX;
+    this.startY = event.clientY;
     this.dragTotal = 0;
     this.suppressClick = false;
+
+    // On touch devices, avoid capturing immediately so vertical swipes scroll the page.
+    if (event.pointerType === "touch") {
+      this.touchDragDecided = "pending";
+      this.dragging = false;
+      return;
+    }
+
+    this.touchDragDecided = "horizontal";
+    this.dragging = true;
     try {
       this.element.setPointerCapture(event.pointerId);
     } catch {
@@ -60,6 +74,7 @@ export class MouseController {
     if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
     this.dragging = false;
     this.activePointerId = null;
+    this.touchDragDecided = "pending";
     try {
       if (this.element.hasPointerCapture(event.pointerId)) {
         this.element.releasePointerCapture(event.pointerId);
@@ -70,13 +85,33 @@ export class MouseController {
   };
 
   private handleMove = (event: PointerEvent): void => {
-    if (
-      this.dragging &&
-      this.activePointerId !== null &&
-      event.pointerId !== this.activePointerId
-    ) {
+    if (this.activePointerId !== null && event.pointerId !== this.activePointerId) {
       return;
     }
+
+    if (event.pointerType === "touch" && this.activePointerId === event.pointerId) {
+      if (this.touchDragDecided === "pending") {
+        const totalDx = Math.abs(event.clientX - this.startX);
+        const totalDy = Math.abs(event.clientY - this.startY);
+        if (totalDx + totalDy < 8) return;
+        if (totalDx > totalDy * 1.25) {
+          this.touchDragDecided = "horizontal";
+          this.dragging = true;
+          try {
+            this.element.setPointerCapture(event.pointerId);
+          } catch {
+            // ignore
+          }
+        } else {
+          this.touchDragDecided = "vertical";
+          this.suppressClick = true;
+          return;
+        }
+      } else if (this.touchDragDecided === "vertical") {
+        return;
+      }
+    }
+
     const rect = this.element.getBoundingClientRect();
     const width = rect.width || 1;
     const height = rect.height || 1;
