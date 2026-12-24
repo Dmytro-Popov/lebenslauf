@@ -1,0 +1,145 @@
+import { useState } from "react";
+import { ChevronDownIcon, CodeIcon, ExternalArrowIcon, GithubIcon } from "@/components/Icons";
+import type { FeaturedProject } from "@/data/portfolio";
+
+interface ProjectCardProps {
+  project: FeaturedProject;
+}
+
+export function ProjectCard({ project }: ProjectCardProps) {
+  const [open, setOpen] = useState(false);
+  const panelId = `project-details-${project.id}`;
+
+  return (
+    <article className="surface-raised overflow-hidden rounded-2xl">
+      <div className="p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+              {project.title}
+            </h3>
+            <p className="mt-0.5 text-xs font-medium text-primary">{project.meta}</p>
+          </div>
+
+          <div className="no-print flex shrink-0 items-center gap-1.5">
+            <a
+              href={project.repoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Quellcode von ${project.title} auf GitHub (öffnet in neuem Tab)`}
+              title="GitHub"
+              className="btn-tactile relative inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground before:absolute before:-inset-0.5 before:content-[''] hover:text-foreground"
+            >
+              <GithubIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title} live ansehen (öffnet in neuem Tab)`}
+              title="Live ansehen"
+              className="btn-tactile relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
+            >
+              <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
+            </a>
+          </div>
+        </div>
+
+        <p className="mt-3 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {project.tags.map((tag) => (
+            <span
+              key={tag}
+              className="tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Expandable "Under the hood" bar */}
+      <div className="no-print border-t border-border">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((prev) => !prev)}
+          className="disclosure-trigger flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-5 py-2.5 text-xs font-medium text-muted-foreground sm:px-6"
+        >
+          <span className="inline-flex items-center gap-2">
+            <CodeIcon className="h-3.5 w-3.5 text-primary" />
+            <span>Under the hood</span>
+          </span>
+          <ChevronDownIcon className={`disclosure-chevron h-4 w-4 ${open ? "rotate-180" : ""}`} />
+        </button>
+
+        <div
+          id={panelId}
+          className="disclosure-grid"
+          data-open={open ? "true" : "false"}
+          aria-hidden={!open}
+        >
+          <div className="disclosure-inner">
+            <div className="space-y-4 px-5 pt-2 pb-5 sm:px-6 sm:pb-6">
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={open ? undefined : -1}
+                className="block overflow-hidden rounded-xl border border-border bg-surface-recessed"
+              >
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  loading="lazy"
+                  className="project-preview-img aspect-[16/10] w-full object-cover object-top"
+                />
+              </a>
+
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {project.underTheHood.points.map((point) => (
+                  <li key={point} className="flex gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/85"
+                    />
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={open ? undefined : -1}
+                  className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <span>Live ansehen</span>
+                  <ExternalArrowIcon className="arrow-diag-nudge h-3.5 w-3.5 text-primary" />
+                  <span className="sr-only"> ({project.title}, öffnet in neuem Tab)</span>
+                </a>
+                <a
+                  href={project.repoHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={open ? undefined : -1}
+                  className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <GithubIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span>Quellcode auf GitHub</span>
+                  <span className="sr-only"> (öffnet in neuem Tab)</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}

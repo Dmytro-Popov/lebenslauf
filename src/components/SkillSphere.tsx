@@ -1,75 +1,94 @@
 import { useEffect, useRef, useState } from "react";
+import type { TabId } from "@/data/portfolio";
 
-const SKILL_PROOF: Record<string, { detail: string; href: string; label: string }> = {
+const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; label: string }> = {
   HTML5: {
     detail: "Frontend-Fundament · Projekte & Praxis",
     href: "#skills",
+    tab: "skills",
     label: "Skills",
   },
   CSS3: {
     detail: "Responsive UI · DKompass & ADence GmbH",
     href: "#skills",
+    tab: "skills",
     label: "Skills",
   },
   JavaScript: {
     detail: "Poké Arena Battle · WBS & ADence GmbH",
     href: "#projekte",
+    tab: "projekte",
     label: "Projekte",
   },
   TypeScript: {
     detail: "DKompass · WBS Coding School",
     href: "#projekte",
+    tab: "projekte",
     label: "Projekte",
   },
   React: {
     detail: "DKompass & Poké Arena · WBS Coding School",
     href: "#projekte",
+    tab: "projekte",
     label: "Projekte",
   },
   "Node.js": {
     detail: "Backend & REST-APIs · WBS Coding School",
     href: "#werdegang",
+    tab: "werdegang",
     label: "Werdegang",
   },
   Express: {
     detail: "RESTful APIs · WBS Coding School",
     href: "#werdegang",
+    tab: "werdegang",
     label: "Werdegang",
   },
   "REST API": {
     detail: "Poké Arena Battle & Backend-Services",
     href: "#projekte",
+    tab: "projekte",
     label: "Projekte",
   },
   MongoDB: {
     detail: "NoSQL-Datenbanken · WBS Coding School",
     href: "#werdegang",
+    tab: "werdegang",
     label: "Werdegang",
   },
   MySQL: {
     detail: "Datenbankarchitektur · BBQ (IHK)",
     href: "#werdegang",
+    tab: "werdegang",
     label: "Werdegang",
   },
   "GenAI / MCP": {
     detail: "DKompass KI-Chat · LLM-Integration",
     href: "#projekte",
+    tab: "projekte",
     label: "Projekte",
   },
   WordPress: {
     detail: "Pflichtpraktikum · ADence GmbH",
     href: "#werdegang",
+    tab: "werdegang",
     label: "Werdegang",
   },
 };
 
 const SKILLS = Object.keys(SKILL_PROOF);
 
+interface SkillSphereProps {
+  onSkillClick?: (skill: string) => void;
+  onNavigateTab?: (tab: TabId) => void;
+  compact?: boolean;
+}
+
 /**
  * Тонкая React-обёртка: монтирует ванильную Three.js-сцену в контейнер
- * с ожиданием загрузки шрифта Geist, защитой от сбоев WebGL и связкой с проектами/опытом.
+ * с ожиданием загрузки шрифта Geist, защитой от сбоев WebGL и связкой с вкладками.
  */
-export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) => void }) {
+export function SkillSphere({ onSkillClick, onNavigateTab, compact = false }: SkillSphereProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -116,11 +135,14 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
   }, [onSkillClick]);
 
   const proof = active ? SKILL_PROOF[active] : null;
+  const sizeClass = compact
+    ? "mx-auto aspect-square w-full max-w-[min(100%,300px)] sm:max-w-[min(100%,350px)] lg:max-w-[min(100%,370px)]"
+    : "mx-auto aspect-square w-full max-w-[min(100%,440px)] md:max-w-[min(100%,540px)] lg:max-w-[min(100%,72vh,640px)] xl:max-w-[min(100%,76vh,700px)]";
 
   return (
     <div className="skill-sphere-wrap relative flex w-full min-w-0 flex-col items-center">
       {webglFailed ? (
-        <div className="surface-raised flex w-full max-w-[460px] flex-col gap-4 rounded-2xl p-6">
+        <div className="flex w-full max-w-[460px] flex-col gap-3 rounded-2xl p-2">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             Technologien, mit denen ich arbeite
           </p>
@@ -148,16 +170,14 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
           </div>
         </div>
       ) : (
-        <div
-          ref={containerRef}
-          aria-hidden="true"
-          className="mx-auto aspect-square w-full max-w-[min(100%,440px)] md:max-w-[min(100%,540px)] lg:max-w-[min(100%,72vh,640px)] xl:max-w-[min(100%,76vh,700px)]"
-        />
+        <div ref={containerRef} aria-hidden="true" className={sizeClass} />
       )}
 
       {/* Interactive proof readout pill */}
       <div
-        className="tag-chip -mt-2 inline-flex min-h-10 max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:-mt-3 sm:text-sm"
+        className={`tag-chip inline-flex min-h-10 max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:text-sm ${
+          compact ? "mt-1" : "-mt-2 sm:-mt-3"
+        }`}
         aria-live="polite"
       >
         <span
@@ -169,16 +189,26 @@ export function SkillSphere({ onSkillClick }: { onSkillClick?: (skill: string) =
         {active && proof ? (
           <span
             key={active}
-            className="readout-text inline-flex flex-wrap items-center gap-x-2 gap-y-1"
+            className="readout-text inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
           >
             <strong className="font-mono font-medium text-foreground">{active}</strong>
             <span className="text-muted-foreground">· {proof.detail}</span>
-            <a
-              href={proof.href}
-              className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
-            >
-              {proof.label} ↓
-            </a>
+            {onNavigateTab ? (
+              <button
+                type="button"
+                onClick={() => onNavigateTab(proof.tab)}
+                className="cursor-pointer font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
+              >
+                {proof.label} →
+              </button>
+            ) : (
+              <a
+                href={proof.href}
+                className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
+              >
+                {proof.label} ↓
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setActive(null)}
