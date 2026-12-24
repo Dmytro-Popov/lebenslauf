@@ -593,10 +593,6 @@ function Index() {
             </div>
           </main>
         </div>
-
-        <footer className="no-print mt-8 text-center text-xs text-muted-foreground/70 lg:text-right">
-          © {new Date().getFullYear()} Dmytro Popov
-        </footer>
       </div>
     </div>
   );
