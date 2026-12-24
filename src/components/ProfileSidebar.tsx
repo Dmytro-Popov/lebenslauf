@@ -43,7 +43,8 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
 
   return (
     <aside
-      className={`surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-5 ${className}`}
+      data-intro-chrome="true"
+      className={`surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-4 ${className}`}
     >
       {/* Pure typographic header (no avatar / monogram) */}
       <div>
@@ -54,13 +55,13 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         <p className="mt-1 text-xs text-muted-foreground">{PROFILE.location}</p>
       </div>
 
-      {/* Short bio */}
-      <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+      {/* Short bio (screen only — About section covers it in print) */}
+      <p className="no-print mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
         {PROFILE.bio}
       </p>
 
-      {/* Core focus tags */}
-      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Schwerpunkte">
+      {/* Core focus tags (screen only) */}
+      <ul className="no-print mt-4 flex flex-wrap gap-1.5" aria-label="Schwerpunkte">
         {PROFILE.highlights.map((item) => (
           <li
             key={item}
@@ -71,8 +72,8 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         ))}
       </ul>
 
-      {/* Status row */}
-      <div className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+      {/* Availability status row */}
+      <div className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground print:mt-3">
         <BriefcaseIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <p>
           <span className="font-medium text-foreground">{PROFILE.status}</span>
@@ -81,15 +82,20 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </p>
       </div>
 
-      {/* Print-only plain contact details */}
-      <div className="hidden print:mt-4 print:flex print:flex-wrap print:gap-x-5 print:gap-y-1 print:text-xs print:text-muted-foreground">
-        <span>{PROFILE.email}</span>
-        <span>github.com/Dmytro-Popov</span>
-        <span>linkedin.com/in/dmytro-popov-dev</span>
+      {/* Visible email for direct inspection/selection */}
+      <p className="no-print mt-4 font-mono text-xs text-muted-foreground select-all">
+        {PROFILE.email}
+      </p>
+
+      {/* Print-only clickable contact links */}
+      <div className="hidden print:mt-3 print:flex print:flex-wrap print:gap-x-5 print:gap-y-1 print:text-xs print:text-muted-foreground">
+        <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+        <a href={PROFILE.githubUrl}>github.com/Dmytro-Popov</a>
+        <a href={PROFILE.linkedinUrl}>linkedin.com/in/dmytro-popov-dev</a>
       </div>
 
       {/* Contact actions */}
-      <div className="no-print mt-5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="no-print mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         {/* Split Email + Copy pill */}
         <div className="split-accent-group inline-flex min-h-11 shrink-0 items-stretch rounded-full">
           <a

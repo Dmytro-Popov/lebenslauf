@@ -12,29 +12,29 @@ export const PROFILE = {
   name: "Dmytro Popov",
   tagline: "Frontend- & Full-Stack-Entwickler",
   location: "Hamburg, Deutschland",
-  bio: "Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf React, TypeScript, Node.js und KI-gestützte Webanwendungen.",
+  bio: "Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf React, TypeScript, Node.js und praxisnahe KI-Integrationen.",
   highlights: [
     "React & TypeScript",
-    "Node.js & Express",
-    "GenAI / LLMs",
+    "Node.js & REST-APIs",
+    "Tailwind CSS",
+    "GenAI / LLM-APIs",
     "WordPress",
-    "Linux & CLI",
   ],
-  status: "Fachinformatiker für Anwendungsentwicklung (IHK)",
-  statusMeta: "KI-Softwareentwicklung · WBS Coding School",
+  status: "Ab sofort verfügbar",
+  statusMeta: "Vollzeit · Hamburg (Hybrid / Vor Ort) & Remote",
   email: "dmytro.ppv.23@gmail.com",
   githubUrl: "https://github.com/Dmytro-Popov",
   linkedinUrl: "https://www.linkedin.com/in/dmytro-popov-dev",
 } as const;
 
 export const ABOUT_TEXT =
-  "Junior Webentwickler mit IHK-Abschluss als Fachinformatiker für Anwendungsentwicklung und praktischer Erfahrung in der Webentwicklung. Ich bringe fundierte Kenntnisse in JavaScript, TypeScript, React, Node.js, Express und REST-APIs sowie in der Integration generativer KI-Modelle mit. Durch meine Scrum-Zertifizierungen bin ich mit agilen Arbeitsweisen vertraut, arbeite proaktiv und verantwortungsbewusst und setze neue Herausforderungen in einem dynamischen, innovationsgetriebenen Umfeld zielorientiert und zügig um.";
+  "Fachinformatiker für Anwendungsentwicklung (IHK, 01/2026) aus Hamburg mit Praxiserfahrung aus der Webentwicklung bei der ADence GmbH sowie abgeschlossener Weiterbildung in KI-Softwareentwicklung (WBS Coding School, 12/2026). Ich entwickle modulare Frontend- und Full-Stack-Anwendungen mit React, TypeScript, Node.js, REST-APIs und LLM-Integrationen — von der sauberen UI-Architektur bis zum Live-Deployment. Durch meine EXIN-Scrum-Zertifizierungen bin ich mit agilen Team-Workflows, Git/GitHub und strukturierter Projektarbeit vertraut.";
 
 export const DETAILS = [
+  { label: "Verfügbarkeit", value: "Ab sofort" },
+  { label: "Arbeitsmodell", value: "Vollzeit · Hybrid / Vor Ort / Remote" },
   { label: "Standort", value: "Hamburg" },
-  { label: "Abschluss", value: "Fachinformatiker AE (IHK)" },
-  { label: "Fokus", value: "Frontend · Full-Stack · GenAI" },
-  { label: "Führerschein", value: "Klasse B" },
+  { label: "Abschluss", value: "Fachinformatiker AE (IHK, 01/2026)" },
 ] as const;
 
 export interface WorkflowItem {
@@ -44,24 +44,24 @@ export interface WorkflowItem {
 
 export const WORKFLOW_ITEMS: readonly WorkflowItem[] = [
   {
-    title: "KI-gestützte Entwicklung",
+    title: "KI- & LLM-Integration",
     description:
-      "Anbindung von LLM-APIs (OpenAI, Anthropic, Google Gemini), Model Context Protocol (MCP), Agentic AI und strukturiertes Prompt Engineering.",
+      "Praxisnahe Anbindung von LLM-APIs (OpenAI, Anthropic, Google Gemini), Model Context Protocol (MCP), serverseitige API-Proxys und strukturiertes Prompt Engineering.",
   },
   {
-    title: "Clean Code & TypeScript",
+    title: "Frontend-Architektur & TypeScript",
     description:
-      "Komponentenbasierte Webanwendungen mit React & TypeScript, wartbares Refactoring und strukturierte Git/GitHub-Workflows.",
+      "Komponentenbasierte Oberflächen mit React, TypeScript und Tailwind CSS, klares State-Handling, responsives Design und strukturierte Git/GitHub-Workflows.",
   },
   {
-    title: "Agiles Arbeiten",
+    title: "Backend & API-Anbindung",
     description:
-      "Zertifizierter EXIN Agile Scrum Master mit Praxis in kooperativer Teamarbeit, klaren Sprints und zielorientierter Umsetzung.",
+      "Entwicklung und Integration von REST-APIs mit Node.js, Express, MongoDB und MySQL inkl. Datenvalidierung, Fehlerbehandlung und Environment-basiertem Deployment.",
   },
   {
-    title: "Stack dieser Website",
+    title: "Agiles Arbeiten (Scrum)",
     description:
-      "TanStack Start, React 19, Tailwind CSS v4 und eine interaktive Three.js-Sphäre — sofortige Tab-Wechsel ohne Neuladen und vollständiger A4-Druckmodus.",
+      "Zertifizierter EXIN Agile Scrum Master mit Erfahrung in Teamprojekten, strukturierten Sprints, Code-Reviews und zielorientierter Zusammenarbeit.",
   },
 ] as const;
 
@@ -71,7 +71,7 @@ export interface FeaturedProject {
   meta: string;
   description: string;
   tags: readonly string[];
-  href: string;
+  href?: string;
   repoHref: string;
   image: string;
   imageAlt: string;
@@ -87,7 +87,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     meta: "Teamprojekt · WBS Coding School",
     description:
       "Web-App mit KI-Chat-Assistenten, die die Orientierung in der deutschen Bürokratie durch interaktive Dienstekarten, fertige Lebensszenarien und persönliches Fortschritts-Tracking vereinfacht.",
-    tags: ["React", "TypeScript", "Tailwind CSS", "KI-Chat-Assistent"],
+    tags: ["React", "TypeScript", "Tailwind CSS", "Node.js", "REST-API", "LLM-Chat"],
     href: "https://dkompass.netlify.app/",
     repoHref: "https://github.com/Dmytro-Popov/dkompass-frontend",
     image: "/projects/dkompass.jpg",
@@ -95,20 +95,38 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       "Vorschau von DKompass – Startseite mit dem digitalen Begleiter Kompi und Navigation zu Dienstegraf und Leistungen",
     underTheHood: {
       points: [
-        "Interaktive Dienstekarten und fertige Lebensszenarien zur strukturierten Orientierung in der deutschen Bürokratie.",
-        "Integrierter KI-Chat-Assistent („Kompi“) zur geführten Unterstützung bei individuellen Fragen.",
-        "Persönliches Fortschritts-Tracking und modulares Frontend mit React, TypeScript und Tailwind CSS.",
-        "Entwickelt als Teamprojekt im Rahmen der WBS Coding School mit modernen Git/GitHub-Workflows.",
+        "Mein Beitrag: Schwerpunktarbeit am React/TypeScript-Frontend (UI-Komponenten, interaktive Dienstekarten, Fortschritts-Tracking) sowie Mitarbeit an Backend-Endpunkten und Environment-Konfiguration für das Live-Deployment.",
+        "Integration des KI-Chat-Assistenten („Kompi“) über serverseitige REST-Schnittstellen für geführte Nutzerfragen.",
+        "Modulare Komponentenarchitektur mit Tailwind CSS, responsivem Layout und gemeinsamer Entwicklung über Git/GitHub-Pull-Requests.",
+      ],
+    },
+  },
+  {
+    id: "event-scheduler",
+    title: "Event Scheduler",
+    meta: "Teamprojekt · React, TypeScript & REST-API",
+    description:
+      "Responsive Event-Web-App mit Kalenderansicht, Kartenansicht, Benutzerauthentifizierung (Registrierung & Login) sowie Erstellen und Verwalten von Veranstaltungen über eine Node.js-REST-API.",
+    tags: ["React", "TypeScript", "React Router", "Tailwind CSS", "Vite", "REST-API"],
+    repoHref: "https://github.com/Dmytro-Popov/event-scheduler",
+    image: "/projects/event-scheduler.png",
+    imageAlt:
+      "Vorschau von Event Scheduler – Startseite mit Event-Kalender sowie Navigation zu Upcoming Events, Map und Create New Event",
+    underTheHood: {
+      points: [
+        "Mein Beitrag: Umsetzung von Registrierungs- und Login-Flow inkl. Formularvalidierung, Fehlerzuständen und Migration auf TypeScript.",
+        "Client-seitiges Routing mit React Router sowie Anbindung an eine Node.js-REST-API für Authentifizierung und Event-Daten.",
+        "Responsives UI mit Tailwind CSS, Vite und strukturierter Teamarbeit über Git-Feature-Branches und Pull Requests.",
       ],
     },
   },
   {
     id: "poke-arena-battle",
     title: "Poké Arena Battle",
-    meta: "Webprojekt",
+    meta: "Teamprojekt · Frontend & REST-API",
     description:
-      "Interaktive Web-App rund um Pokémon-Kämpfe mit dynamischer Benutzeroberfläche, Kampfablauf-Logik und externer API-Anbindung.",
-    tags: ["JavaScript", "Frontend", "REST-API", "Interactive UI"],
+      "Interaktive Web-App rund um Pokémon-Kämpfe mit dynamischer Benutzeroberfläche, rundenbasierter Kampfablauf-Logik und externer API-Anbindung.",
+    tags: ["JavaScript", "REST-API", "HTML5 & CSS3", "Responsive UI"],
     href: "https://poke-arena-battle.netlify.app/",
     repoHref: "https://github.com/Dmytro-Popov/pokemon-battle-frontend",
     image: "/projects/poke-arena.png",
@@ -116,9 +134,9 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       "Vorschau von Poké Arena Battle – Retro-Kampfarena mit Teamauswahl, Start-Battle-Button und Rangliste",
     underTheHood: {
       points: [
-        "Dynamische Teamauswahl, rundenbasierte Kampfablauf-Logik und Rangliste im Retro-Look.",
-        "Anbindung an eine externe REST-API zum Laden von Pokémon-Daten und Statuswerten.",
-        "Interaktives, responsives Frontend in JavaScript mit klarem State-Handling für den Kampfverlauf.",
+        "Asynchrones Laden von Pokémon-Daten und Statuswerten über eine externe REST-API mit sauberem Loading- und Fehlerhandling.",
+        "Rundenbasierte Kampflogik, Teamauswahl und Rangliste mit klarem State-Handling in Vanilla JavaScript (ES6+).",
+        "Responsives Retro-UI mit HTML5 und CSS3 ohne externe Frontend-Frameworks.",
       ],
     },
   },
@@ -130,18 +148,28 @@ export interface MoreProject {
   meta: string;
   description: string;
   tags: readonly string[];
-  href: string;
+  href?: string;
+  badge?: string;
 }
 
 export const MORE_PROJECTS: readonly MoreProject[] = [
   {
-    id: "lebenslauf",
-    title: "lebenslauf",
-    meta: "Diese Website",
+    id: "ai-chat-plugin",
+    title: "AI Chat Assistant",
+    meta: "IHK-Abschlussprojekt · WordPress-Plugin",
+    badge: "IHK-Abschlussprojekt",
     description:
-      "Portfolio und Lebenslauf mit TanStack Start, React 19, Tailwind CSS v4 und einer interaktiven 3D-Skill-Sphäre in Three.js. Sofortige Tab-Wechsel über URL-Search-Params und automatischer A4-Druckmodus.",
-    tags: ["TanStack Start", "React 19", "Tailwind CSS", "Three.js"],
+      "Eigenständiges WordPress-Plugin zur sicheren Integration der OpenAI-API per [ai_chat]-Shortcode — mit Admin-Einstellungsseite (Modell, Max Tokens, Temperatur, System-Prompt), serverseitigem AJAX-Proxy mit Nonce-Validierung, XSS-Escaping und responsivem Chat-Widget.",
+    tags: ["WordPress", "PHP", "JavaScript", "OpenAI API", "AJAX & Nonce"],
+  },
+  {
+    id: "lebenslauf",
+    title: "Portfolio & Lebenslauf",
+    meta: "Diese Website · Open Source",
     href: "https://github.com/Dmytro-Popov/lebenslauf",
+    description:
+      "Interaktive Web-Visitenkarte mit TanStack Start, React 19, Tailwind CSS v4 und einer 3D-Skill-Sphäre in Three.js — inkl. URL-synchronisierten Tabs, Barrierefreiheit und A4-Druckansicht.",
+    tags: ["TanStack Start", "React 19", "TypeScript", "Tailwind CSS", "Three.js"],
   },
 ] as const;
 
@@ -153,29 +181,39 @@ export interface CareerEntry {
   points: readonly string[];
 }
 
-export const CAREER: readonly CareerEntry[] = [
+export const EXPERIENCE: readonly CareerEntry[] = [
   {
-    role: "KI-Softwareentwicklung",
-    company: "WBS CODING SCHOOL",
-    location: "Online",
-    period: "08/2026 – 12/2026",
-    points: [
-      "Full-Stack-Webentwicklung mit JavaScript, TypeScript, HTML, CSS, React, Node.js und Express für moderne, responsive und komponentenbasierte Webanwendungen.",
-      "Frontend-Entwicklung mit React und TypeScript: skalierbare Benutzeroberflächen, State Management, Side Effects und Integration von Echtzeit-Daten.",
-      "Backend- und API-Entwicklung mit Node.js, Express und MongoDB: RESTful APIs, serverseitige Services, Datenvalidierung und Authentifizierung.",
-      "Generative KI-Integration und Agentic AI: Anbindung von LLM-APIs (OpenAI, Anthropic, Google Gemini), Prompt Engineering, strukturierte Datenverarbeitung und automatisierte Workflows.",
-      "Robuste, wartbare Softwareentwicklung mit TypeScript, Code-Refactoring sowie moderne Git/GitHub-Workflows und Teamarbeit (inkl. Projekt DKompass).",
-    ],
-  },
-  {
-    role: "Pflichtpraktikum Webentwicklung (im Rahmen der Umschulung)",
+    role: "Pflichtpraktikum Webentwicklung (im Rahmen der IHK-Umschulung)",
     company: "ADence GmbH",
     location: "Hamburg",
     period: "04/2025 – 01/2026",
     points: [
-      "Entwicklung und Gestaltung responsiver Webseiten mit WordPress (Themes, Elementor, Gutenberg).",
-      "Anpassung und Erweiterung von Themes und Plugins mit PHP-Snippets und JavaScript.",
-      "Einsatz von KI-Tools zur Optimierung von Workflows, Recherche und Fehleranalyse.",
+      "Mitarbeit im Team an Umsetzung, Anpassung und Pflege von 7–8 responsiven Kundenwebsites mit WordPress (Elementor, Gutenberg) sowie gezielten Anpassungen mit JavaScript und PHP.",
+      "Entwicklung eines interaktiven Website-Preiskalkulators im Akkordeon-Format mit JavaScript für strukturierte Leistungs- und Kostenübersichten.",
+      "IHK-Abschlussprojekt „AI Chat Assistant“: Konzeption und Entwicklung eines WordPress-Plugins zur OpenAI-API-Anbindung ([ai_chat]-Shortcode, WordPress-Admin-Einstellungen, serverseitiger AJAX-Proxy mit Nonce-Schutz, XSS-Escaping und HTTP-Fehlerbehandlung).",
+    ],
+  },
+] as const;
+
+export const EDUCATION: readonly CareerEntry[] = [
+  {
+    role: "Weiterbildung KI-Softwareentwicklung",
+    company: "WBS Coding School",
+    location: "Online",
+    period: "08/2026 – 12/2026",
+    points: [
+      "Umsetzung von Frontend- und Full-Stack-Projekten (u. a. DKompass) im agilen Team mit React, TypeScript, Tailwind CSS, Node.js, Express und MongoDB.",
+      "Integration generativer KI-Modelle über LLM-APIs (OpenAI, Anthropic, Google Gemini), Prompt Engineering und Model Context Protocol (MCP).",
+      "Strukturierte Git/GitHub-Workflows, REST-API-Anbindung, Datenvalidierung und Environment-basiertes Live-Deployment.",
+    ],
+  },
+  {
+    role: "Eigenständige Weiterbildung & Bewerbungsphase",
+    company: "Fokus auf Frontend & Full-Stack",
+    location: "Hamburg",
+    period: "02/2026 – 07/2026",
+    points: [
+      "Vertiefung in JavaScript, React und modernen Web-Workflows sowie aktive Stellensuche nach dem IHK-Abschluss.",
     ],
   },
   {
@@ -184,9 +222,8 @@ export const CAREER: readonly CareerEntry[] = [
     location: "Hamburg",
     period: "01/2024 – 01/2026",
     points: [
-      "Fachunterricht für Anwendungsentwicklung: Grundlagen der Softwareentwicklung, Programmierkonzepte und objektorientierte Strukturen.",
-      "Datenbankarchitektur und -verwaltung: Modellierung, Abfrage relationaler Datenbanken und effiziente Datenbankschema-Gestaltung.",
-      "Klassisches und agiles Projektmanagement (Scrum), Linux-Systemtechnik & Shell (CLI) sowie IT-Fachenglisch.",
+      "Grundlagen der Softwareentwicklung, objektorientierte Programmierung sowie Datenbankarchitektur und -abfragen mit SQL / MySQL.",
+      "Agiles Projektmanagement (Scrum), Linux-Systemtechnik & Shell (CLI) sowie IT-Fachenglisch.",
     ],
   },
   {
@@ -215,7 +252,7 @@ export interface PreviousCareerEntry {
 
 export const PREVIOUS_CAREER: readonly PreviousCareerEntry[] = [
   {
-    title: "Arbeitsschutz Ingenieur",
+    title: "Arbeitsschutzingenieur",
     place: "KP Budova, Odessa (Ukraine)",
     period: "02/2018 – 02/2022",
     note: "Erstellung technischer Dokumentationen sowie Planung und Durchführung von Schulungen zur verständlichen Vermittlung komplexer Inhalte.",
@@ -238,34 +275,48 @@ export const PREVIOUS_CAREER: readonly PreviousCareerEntry[] = [
 ] as const;
 
 export const SKILLS: Readonly<Record<string, readonly string[]>> = {
-  "Programmiersprachen & Web": ["HTML5", "CSS3", "JavaScript (ES6+)", "TypeScript"],
-  "Frameworks & Bibliotheken": ["React", "Node.js", "Express", "REST-APIs"],
-  "KI & Innovation": [
-    "GenAI- / LLM-Integration",
+  Frontend: [
+    "React",
+    "TypeScript",
+    "JavaScript (ES6+)",
+    "Tailwind CSS",
+    "HTML5",
+    "CSS3",
+    "Responsive Design",
+    "TanStack Start",
+  ],
+  "Backend & Datenbanken": ["Node.js", "Express", "REST-APIs", "MySQL", "SQL", "MongoDB"],
+  "KI & LLM-Integration": [
+    "OpenAI / Anthropic / Gemini APIs",
+    "GenAI- & LLM-Integration",
     "Model Context Protocol (MCP)",
-    "Agentic AI & Prompt Engineering",
-    "KI-gestützte Entwicklung",
+    "Prompt Engineering",
+    "Agentic AI",
   ],
-  Datenbanken: ["MySQL", "MongoDB"],
-  "CMS & Web-Entwicklung": [
-    "WordPress (Custom Themes & Plugins)",
+  "CMS & Web-Praxis": [
+    "WordPress (Custom Plugins & Themes)",
     "Elementor & Gutenberg",
-    "PHP-Snippets",
+    "PHP (WordPress-Anpassungen)",
   ],
-  Entwicklertools: [
+  "Tools & Arbeitsweise": [
     "Git & GitHub",
-    "GitHub Actions",
+    "GitHub Actions (CI/CD)",
     "Vite & npm",
-    "VS Code & Browser DevTools",
-    "Linux (Shell)",
-    "Jira & Composer",
+    "Linux (Shell / CLI)",
+    "Scrum (EXIN-zertifiziert)",
+    "Jira",
   ],
 } as const;
 
-export const LANGUAGES = [
-  { name: "Ukrainisch", level: "Muttersprache", steps: 6 },
-  { name: "Russisch", level: "C2", steps: 6 },
-  { name: "Deutsch", level: "B2", steps: 4 },
-  { name: "Englisch", level: "B1", steps: 3 },
-  { name: "Bulgarisch", level: "B1", steps: 3 },
+export interface LanguageEntry {
+  name: string;
+  level: string;
+  note: string;
+}
+
+export const LANGUAGES: readonly LanguageEntry[] = [
+  { name: "Deutsch", level: "B2", note: "Fließend im Arbeitsalltag (zertifiziert)" },
+  { name: "Englisch", level: "B1", note: "Technische Dokumentation & Code" },
+  { name: "Ukrainisch", level: "Muttersprache", note: "" },
+  { name: "Russisch", level: "C2", note: "Verhandlungssicher" },
 ] as const;

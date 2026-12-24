@@ -34,42 +34,63 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
             >
               <GithubIcon className="h-4 w-4" />
             </a>
-            <a
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} live ansehen (öffnet in neuem Tab)`}
-              title="Live ansehen"
-              className="btn-tactile relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
-            >
-              <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
-            </a>
+            {project.href && (
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} live ansehen (öffnet in neuem Tab)`}
+                title="Live ansehen"
+                className="btn-tactile relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
+              >
+                <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
+              </a>
+            )}
           </div>
         </div>
 
-        <p className="mt-3 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-          <HighlightedText text={project.description} skill={highlightSkill} />
-        </p>
+        {/* Always-visible preview screenshot + description */}
+        <div className="mt-4 grid gap-4 sm:grid-cols-[200px_1fr] sm:items-start md:grid-cols-[220px_1fr]">
+          <a
+            href={project.href ?? project.repoHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-xl border border-border bg-surface-recessed"
+          >
+            <img
+              src={project.image}
+              alt={project.imageAlt}
+              loading="lazy"
+              className="project-preview-img aspect-[16/10] w-full object-cover object-top"
+            />
+          </a>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => {
-            const isHighlighted = matchesSkillChip(tag, highlightSkill);
-            return (
-              <span
-                key={tag}
-                data-skill-highlight={isHighlighted ? "true" : undefined}
-                className={`tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground ${
-                  isHighlighted ? "skill-chip-highlight" : ""
-                }`}
-              >
-                {tag}
-              </span>
-            );
-          })}
+          <div className="min-w-0">
+            <p className="max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground">
+              <HighlightedText text={project.description} skill={highlightSkill} />
+            </p>
+
+            <div className="mt-3.5 flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => {
+                const isHighlighted = matchesSkillChip(tag, highlightSkill);
+                return (
+                  <span
+                    key={tag}
+                    data-skill-highlight={isHighlighted ? "true" : undefined}
+                    className={`tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground ${
+                      isHighlighted ? "skill-chip-highlight" : ""
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Expandable "Under the hood" bar */}
+      {/* Expandable technical details bar */}
       <div className="no-print border-t border-border">
         <button
           type="button"
@@ -80,7 +101,7 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
         >
           <span className="inline-flex items-center gap-2">
             <CodeIcon className="h-3.5 w-3.5 text-primary" />
-            <span>Under the hood</span>
+            <span>Technische Details</span>
           </span>
           <ChevronDownIcon className={`disclosure-chevron h-4 w-4 ${open ? "rotate-180" : ""}`} />
         </button>
@@ -90,24 +111,10 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
           className="disclosure-grid"
           data-open={open ? "true" : "false"}
           aria-hidden={!open}
+          inert={!open}
         >
           <div className="disclosure-inner">
             <div className="space-y-4 px-5 pt-2 pb-5 sm:px-6 sm:pb-6">
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                tabIndex={open ? undefined : -1}
-                className="block overflow-hidden rounded-xl border border-border bg-surface-recessed"
-              >
-                <img
-                  src={project.image}
-                  alt={project.imageAlt}
-                  loading="lazy"
-                  className="project-preview-img aspect-[16/10] w-full object-cover object-top"
-                />
-              </a>
-
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {project.underTheHood.points.map((point) => (
                   <li key={point} className="flex gap-2.5">
@@ -125,17 +132,19 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
               </ul>
 
               <div className="flex flex-wrap gap-2.5 pt-1">
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  tabIndex={open ? undefined : -1}
-                  className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
-                >
-                  <span>Live ansehen</span>
-                  <ExternalArrowIcon className="arrow-diag-nudge h-3.5 w-3.5 text-primary" />
-                  <span className="sr-only"> ({project.title}, öffnet in neuem Tab)</span>
-                </a>
+                {project.href && (
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={open ? undefined : -1}
+                    className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                  >
+                    <span>Live ansehen</span>
+                    <ExternalArrowIcon className="arrow-diag-nudge h-3.5 w-3.5 text-primary" />
+                    <span className="sr-only"> ({project.title}, öffnet in neuem Tab)</span>
+                  </a>
+                )}
                 <a
                   href={project.repoHref}
                   target="_blank"
@@ -143,9 +152,9 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
                   tabIndex={open ? undefined : -1}
                   className="btn-tactile inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
                 >
-                  <GithubIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>Quellcode auf GitHub</span>
-                  <span className="sr-only"> (öffnet in neuem Tab)</span>
+                  <GithubIcon className="h-3.5 w-3.5 text-primary" />
+                  <span>GitHub</span>
+                  <span className="sr-only"> ({project.title}, öffnet in neuem Tab)</span>
                 </a>
               </div>
             </div>

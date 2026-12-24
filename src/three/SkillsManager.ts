@@ -27,14 +27,14 @@ function createLabelTexture(text: string): { texture: THREE.Texture; aspect: num
   const padding = 32;
   const canvas = document.createElement("canvas");
   const measureCtx = canvas.getContext("2d")!;
-  measureCtx.font = `600 ${fontSize}px Geist, system-ui, sans-serif`;
+  measureCtx.font = `600 ${fontSize}px "Geist Variable", Geist, system-ui, sans-serif`;
   const width = Math.ceil(measureCtx.measureText(text).width) + padding * 2;
   const height = fontSize + padding * 2;
   canvas.width = width;
   canvas.height = height;
 
   const ctx = canvas.getContext("2d")!;
-  ctx.font = `600 ${fontSize}px Geist, system-ui, sans-serif`;
+  ctx.font = `600 ${fontSize}px "Geist Variable", Geist, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";

@@ -12,7 +12,15 @@ export const SKILL_HIGHLIGHT_TERMS: Record<string, readonly string[]> = {
   "REST API": ["REST-APIs", "REST-API", "RESTful APIs", "REST API"],
   MongoDB: ["MongoDB"],
   MySQL: ["MySQL"],
-  "GenAI / MCP": ["GenAI- / LLM-Integration", "Model Context Protocol (MCP)", "GenAI", "MCP"],
+  "GenAI / MCP": [
+    "GenAI- & LLM-Integration",
+    "OpenAI / Anthropic / Gemini APIs",
+    "Model Context Protocol (MCP)",
+    "OpenAI API",
+    "OpenAI",
+    "GenAI",
+    "MCP",
+  ],
   WordPress: ["WordPress"],
 };
 

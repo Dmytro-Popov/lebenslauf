@@ -8,9 +8,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
 import {
   ABOUT_TEXT,
-  CAREER,
   CERTIFICATES,
   DETAILS,
+  EDUCATION,
+  EXPERIENCE,
   FEATURED_PROJECTS,
   LANGUAGES,
   MORE_PROJECTS,
@@ -53,7 +54,8 @@ export const Route = createFileRoute("/")({
           "Fachinformatiker für Anwendungsentwicklung (IHK) – JavaScript, TypeScript, React, Node.js, REST-APIs, GenAI & WordPress.",
       },
       { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:locale", content: "de_DE" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
@@ -158,11 +160,18 @@ function Index() {
           <ProfileSidebar className="intro-sidebar" />
 
           {/* Right tabbed content column */}
-          <main id="main-content" className="min-w-0">
+          <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
             {/* Pill tab navigation (screen only) */}
-            <div className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static">
-              <div className="tab-bar grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-full p-1 sm:grid-cols-[1fr_auto_1fr]">
-                <div role="tablist" aria-label="Bereiche" className="contents">
+            <div
+              data-intro-chrome="true"
+              className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static"
+            >
+              <div className="tab-bar flex items-center justify-between gap-1 rounded-full p-1">
+                <div
+                  role="tablist"
+                  aria-label="Bereiche"
+                  className="flex min-w-0 flex-1 items-center gap-1"
+                >
                   {(() => {
                     const startTab = TABS[0];
                     const isStartActive = activeTab === startTab.id;
@@ -182,20 +191,16 @@ function Index() {
                         data-active={isStartActive ? "true" : undefined}
                         onClick={() => setTab(startTab.id)}
                         onKeyDown={(event) => handleTabKeyDown(event, 0)}
-                        className="tab-trigger relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center justify-self-start rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
+                        className="tab-trigger relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
                       >
                         <OrbitIcon
                           className={`h-[18px] w-[18px] ${isStartActive ? "text-primary" : ""}`}
                         />
-                        <span className="sr-only">{startTab.label}</span>
                       </button>
                     );
                   })()}
 
-                  <div
-                    role="presentation"
-                    className="no-scrollbar flex min-w-0 items-center justify-around gap-0.5 overflow-x-auto sm:gap-1 sm:overflow-visible sm:justify-self-center"
-                  >
+                  <div className="no-scrollbar flex min-w-0 flex-1 items-center justify-around gap-0.5 overflow-x-auto sm:justify-center sm:gap-1 sm:overflow-visible">
                     {TABS.slice(1).map((item, idx) => {
                       const isActive = activeTab === item.id;
                       return (
@@ -213,7 +218,7 @@ function Index() {
                           data-active={isActive ? "true" : undefined}
                           onClick={() => setTab(item.id)}
                           onKeyDown={(event) => handleTabKeyDown(event, idx + 1)}
-                          className="tab-trigger flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-1.5 text-[11px] font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
+                          className="tab-trigger flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
                         >
                           {item.label}
                         </button>
@@ -222,7 +227,7 @@ function Index() {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center justify-self-end pr-1">
+                <div className="flex shrink-0 items-center pr-1">
                   <ThemeToggle />
                 </div>
               </div>
@@ -283,10 +288,10 @@ function Index() {
                     </aside>
                   </div>
 
-                  {/* Arbeitsweise & KI-Tools */}
+                  {/* Schwerpunkte & Arbeitsweise */}
                   <article className="surface-raised rounded-2xl p-6 sm:p-7">
                     <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
-                      Arbeitsweise &amp; KI-Tools
+                      Schwerpunkte &amp; Arbeitsweise
                     </h2>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       {WORKFLOW_ITEMS.map((item) => (
@@ -313,6 +318,9 @@ function Index() {
                   className="tab-panel space-y-5"
                 >
                   <div className="space-y-4">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                      Ausgewählte Projekte
+                    </h2>
                     {FEATURED_PROJECTS.map((project) => (
                       <ProjectCard
                         key={project.id}
@@ -342,16 +350,24 @@ function Index() {
                                   {project.meta}
                                 </p>
                               </div>
-                              <a
-                                href={project.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${project.title} auf GitHub ansehen (öffnet in neuem Tab)`}
-                                title="Auf GitHub ansehen"
-                                className="btn-tactile relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
-                              >
-                                <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
-                              </a>
+                              {project.href ? (
+                                <a
+                                  href={project.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${project.title} auf GitHub ansehen (öffnet in neuem Tab)`}
+                                  title="Auf GitHub ansehen"
+                                  className="btn-tactile relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
+                                >
+                                  <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
+                                </a>
+                              ) : (
+                                project.badge && (
+                                  <span className="tag-chip shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+                                    {project.badge}
+                                  </span>
+                                )
+                              )}
                             </div>
                             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
                               <HighlightedText text={project.description} skill={activeHighlight} />
@@ -389,13 +405,58 @@ function Index() {
                   aria-labelledby="tab-werdegang"
                   className="tab-panel space-y-5"
                 >
-                  {/* IT-Werdegang & Praxis */}
+                  {/* Praxiserfahrung */}
                   <div className="space-y-3">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                      IT-Werdegang &amp; Praxis
+                      Praxiserfahrung
                     </h2>
                     <div className="surface-raised divide-y divide-border rounded-2xl">
-                      {CAREER.map((item) => (
+                      {EXPERIENCE.map((item) => (
+                        <article
+                          key={item.role + item.period}
+                          className="grid gap-3 p-5 sm:p-6 md:grid-cols-[150px_1fr] md:gap-5"
+                        >
+                          <div className="flex flex-col items-start gap-1">
+                            <div className="font-mono text-xs tabular-nums text-foreground">
+                              {item.period}
+                            </div>
+                            <div className="text-xs text-muted-foreground">{item.location}</div>
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                              {item.role}
+                            </h3>
+                            <p className="mt-0.5 text-sm font-medium text-primary">
+                              {item.company}
+                            </p>
+                            <ul className="mt-3 max-w-[68ch] space-y-2 text-sm text-muted-foreground">
+                              {item.points.map((point) => (
+                                <li key={point} className="flex gap-2.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className="shrink-0 leading-relaxed text-muted-foreground/55 select-none"
+                                  >
+                                    –
+                                  </span>
+                                  <span className="leading-relaxed">
+                                    <HighlightedText text={point} skill={activeHighlight} />
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Aus- & Weiterbildung */}
+                  <div className="space-y-3">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                      Aus- &amp; Weiterbildung
+                    </h2>
+                    <div className="surface-raised divide-y divide-border rounded-2xl">
+                      {EDUCATION.map((item) => (
                         <article
                           key={item.role + item.period}
                           className="grid gap-3 p-5 sm:p-6 md:grid-cols-[150px_1fr] md:gap-5"
@@ -451,10 +512,10 @@ function Index() {
                     </ul>
                   </div>
 
-                  {/* Weiterer Werdegang */}
+                  {/* Frühere Berufserfahrung & Studium */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                      Weiterer Werdegang
+                      Frühere Berufserfahrung &amp; Studium
                     </h2>
                     <div className="mt-4 divide-y divide-border">
                       {PREVIOUS_CAREER.map((item) => (
@@ -517,25 +578,18 @@ function Index() {
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Sprachen
                     </h2>
-                    <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                    <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                       {LANGUAGES.map((lang) => (
-                        <li key={lang.name} className="space-y-2">
+                        <li key={lang.name} className="tag-chip rounded-xl px-4 py-3">
                           <div className="flex items-baseline justify-between gap-2">
                             <span className="text-sm font-medium text-foreground">{lang.name}</span>
-                            <span className="font-mono text-xs text-muted-foreground">
+                            <span className="font-mono text-xs font-medium text-primary">
                               {lang.level}
                             </span>
                           </div>
-                          <div className="flex gap-1.5" aria-hidden="true">
-                            {[1, 2, 3, 4, 5, 6].map((step) => (
-                              <span
-                                key={step}
-                                className={`h-1.5 flex-1 rounded-full ${
-                                  step <= lang.steps ? "bg-primary" : "bg-foreground/15"
-                                }`}
-                              />
-                            ))}
-                          </div>
+                          {lang.note && (
+                            <p className="mt-1 text-xs text-muted-foreground">{lang.note}</p>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -545,11 +599,11 @@ function Index() {
             </div>
 
             {/* Complete A4 print layout (print only) */}
-            <div className="hidden space-y-6 print:block">
+            <div className="hidden space-y-4 print:block">
               <section className="print-avoid-break">
-                <h2 className="text-lg font-semibold tracking-tight">Über mich</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ABOUT_TEXT}</p>
-                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+                <h2 className="text-base font-semibold tracking-tight">Über mich</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{ABOUT_TEXT}</p>
+                <dl className="mt-2.5 grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
                   {DETAILS.map((detail) => (
                     <div key={detail.label} className="flex gap-2">
                       <dt className="text-muted-foreground">{detail.label}:</dt>
@@ -560,12 +614,12 @@ function Index() {
               </section>
 
               <section>
-                <h2 className="text-lg font-semibold tracking-tight">IT-Werdegang &amp; Praxis</h2>
-                <div className="mt-3 divide-y divide-border rounded-xl border border-border px-4">
-                  {CAREER.map((item) => (
+                <h2 className="text-base font-semibold tracking-tight">Praxiserfahrung</h2>
+                <div className="mt-2 divide-y divide-border rounded-xl border border-border px-4">
+                  {EXPERIENCE.map((item) => (
                     <article
                       key={item.role + item.period}
-                      className="print-avoid-break grid grid-cols-[130px_1fr] gap-4 py-3"
+                      className="print-avoid-break grid grid-cols-[125px_1fr] gap-4 py-2.5"
                     >
                       <div>
                         <div className="font-mono text-xs tabular-nums">{item.period}</div>
@@ -576,7 +630,7 @@ function Index() {
                         <p className="text-xs font-medium text-primary">{item.company}</p>
                         <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
                           {item.points.map((point) => (
-                            <li key={point}>• {point}</li>
+                            <li key={point}>– {point}</li>
                           ))}
                         </ul>
                       </div>
@@ -586,12 +640,38 @@ function Index() {
               </section>
 
               <section>
-                <h2 className="text-lg font-semibold tracking-tight">Projekte</h2>
-                <div className="mt-3 space-y-3">
+                <h2 className="text-base font-semibold tracking-tight">Aus- &amp; Weiterbildung</h2>
+                <div className="mt-2 divide-y divide-border rounded-xl border border-border px-4">
+                  {EDUCATION.map((item) => (
+                    <article
+                      key={item.role + item.period}
+                      className="print-avoid-break grid grid-cols-[125px_1fr] gap-4 py-2.5"
+                    >
+                      <div>
+                        <div className="font-mono text-xs tabular-nums">{item.period}</div>
+                        <div className="text-xs text-muted-foreground">{item.location}</div>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold">{item.role}</h3>
+                        <p className="text-xs font-medium text-primary">{item.company}</p>
+                        <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                          {item.points.map((point) => (
+                            <li key={point}>– {point}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-base font-semibold tracking-tight">Projekte</h2>
+                <div className="mt-2 space-y-2.5">
                   {FEATURED_PROJECTS.map((project) => (
                     <article
                       key={project.id}
-                      className="print-avoid-break rounded-xl border border-border p-4"
+                      className="print-avoid-break rounded-xl border border-border p-3"
                     >
                       <h3 className="text-sm font-semibold">
                         {project.title}{" "}
@@ -602,21 +682,50 @@ function Index() {
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         {project.description}
                       </p>
-                      <p className="mt-1.5 text-xs text-muted-foreground">
+                      <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                        {project.underTheHood.points.map((point) => (
+                          <li key={point}>– {point}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {project.tags.join(" · ")}
                       </p>
-                      <div className="mt-1.5 flex flex-col gap-0.5 text-xs">
-                        <a href={project.href}>Live</a>
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+                        {project.href && <a href={project.href}>Live</a>}
                         <a href={project.repoHref}>GitHub</a>
                       </div>
+                    </article>
+                  ))}
+                  {MORE_PROJECTS.map((project) => (
+                    <article
+                      key={project.id}
+                      className="print-avoid-break rounded-xl border border-border p-3"
+                    >
+                      <h3 className="text-sm font-semibold">
+                        {project.title}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          · {project.meta}
+                        </span>
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        {project.description}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {project.tags.join(" · ")}
+                      </p>
+                      {project.href && (
+                        <div className="mt-1 text-xs">
+                          <a href={project.href}>GitHub</a>
+                        </div>
+                      )}
                     </article>
                   ))}
                 </div>
               </section>
 
               <section className="print-avoid-break">
-                <h2 className="text-lg font-semibold tracking-tight">Skills &amp; Sprachen</h2>
-                <div className="mt-2 grid grid-cols-2 gap-3 text-xs">
+                <h2 className="text-base font-semibold tracking-tight">Skills &amp; Sprachen</h2>
+                <div className="mt-1.5 grid grid-cols-2 gap-2.5 text-xs">
                   {Object.entries(SKILLS).map(([group, items]) => (
                     <div key={group}>
                       <h3 className="font-semibold text-foreground">{group}</h3>
@@ -624,31 +733,36 @@ function Index() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 text-xs">
+                <div className="mt-2.5 text-xs">
                   <span className="font-semibold text-foreground">Sprachen: </span>
                   <span className="text-muted-foreground">
-                    {LANGUAGES.map((l) => `${l.name} (${l.level})`).join(" · ")}
+                    {LANGUAGES.map((l) =>
+                      l.note ? `${l.name} (${l.level}, ${l.note})` : `${l.name} (${l.level})`,
+                    ).join(" · ")}
                   </span>
                 </div>
               </section>
 
               <section className="print-avoid-break">
-                <h2 className="text-lg font-semibold tracking-tight">Zertifikate</h2>
-                <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                <h2 className="text-base font-semibold tracking-tight">Zertifikate</h2>
+                <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
                   {CERTIFICATES.map((cert) => (
-                    <li key={cert}>• {cert}</li>
+                    <li key={cert}>– {cert}</li>
                   ))}
                 </ul>
               </section>
 
               <section className="print-avoid-break">
-                <h2 className="text-lg font-semibold tracking-tight">Weiterer Werdegang</h2>
-                <div className="mt-2 space-y-2 text-xs">
+                <h2 className="text-base font-semibold tracking-tight">
+                  Frühere Berufserfahrung &amp; Studium
+                </h2>
+                <div className="mt-1.5 space-y-1.5 text-xs">
                   {PREVIOUS_CAREER.map((item) => (
                     <div key={item.title + item.period}>
                       <span className="font-mono text-muted-foreground">{item.period}</span> —{" "}
                       <span className="font-semibold">{item.title}</span>,{" "}
                       <span className="text-muted-foreground">{item.place}</span>
+                      {item.note && <p className="text-muted-foreground">{item.note}</p>}
                     </div>
                   ))}
                 </div>

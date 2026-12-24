@@ -15,19 +15,19 @@ const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; la
     label: "Skills",
   },
   JavaScript: {
-    detail: "Poké Arena Battle · WBS & ADence GmbH",
+    detail: "Poké Arena Battle & Preiskalkulator · ADence",
     href: "#projekte",
     tab: "projekte",
     label: "Projekte",
   },
   TypeScript: {
-    detail: "DKompass · WBS Coding School",
+    detail: "DKompass & Event Scheduler · React & TS",
     href: "#projekte",
     tab: "projekte",
     label: "Projekte",
   },
   React: {
-    detail: "DKompass & Poké Arena · WBS Coding School",
+    detail: "DKompass, Event Scheduler & Portfolio",
     href: "#projekte",
     tab: "projekte",
     label: "Projekte",
@@ -45,7 +45,7 @@ const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; la
     label: "Werdegang",
   },
   "REST API": {
-    detail: "Poké Arena Battle & Backend-Services",
+    detail: "Poké Arena Battle & DKompass · Projekte",
     href: "#projekte",
     tab: "projekte",
     label: "Projekte",
@@ -63,13 +63,13 @@ const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; la
     label: "Skills",
   },
   "GenAI / MCP": {
-    detail: "LLM-APIs, MCP & Agentic AI · WBS",
+    detail: "OpenAI/Gemini APIs & MCP · WBS & IHK-Projekt",
     href: "#skills",
     tab: "skills",
     label: "Skills",
   },
   WordPress: {
-    detail: "Pflichtpraktikum · ADence GmbH",
+    detail: "7–8 Kundenwebsites & IHK-Plugin · ADence GmbH",
     href: "#werdegang",
     tab: "werdegang",
     label: "Werdegang",
@@ -159,11 +159,22 @@ export function SkillSphere({
       window.removeEventListener("resize", handleResizeSkip);
     };
 
+    const setIntroChromeInert = (isInert: boolean) => {
+      document.querySelectorAll<HTMLElement>("[data-intro-chrome='true']").forEach((el) => {
+        if (isInert) {
+          el.setAttribute("inert", "");
+        } else {
+          el.removeAttribute("inert");
+        }
+      });
+    };
+
     const finishIntroCleanup = () => {
       if (introFinished) return;
       introFinished = true;
       clearIntroTimers();
       removeSkipListeners();
+      setIntroChromeInert(false);
       container.style.transform = "";
       container.style.transition = "";
       container.style.willChange = "";
@@ -177,6 +188,7 @@ export function SkillSphere({
         window.clearTimeout(failsafeTimer);
         failsafeTimer = null;
       }
+      setIntroChromeInert(false);
       document.documentElement.dataset.intro = "moving";
       container.style.transition = "transform 1450ms cubic-bezier(0.22, 1, 0.36, 1)";
       container.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
@@ -198,6 +210,7 @@ export function SkillSphere({
         doneTimer = null;
       }
       removeSkipListeners();
+      setIntroChromeInert(false);
       scene?.skipIntro();
       document.documentElement.dataset.intro = "skipping";
       container.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
@@ -212,7 +225,12 @@ export function SkillSphere({
     }
 
     function handleKeySkip(event: KeyboardEvent) {
-      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+      if (
+        event.key === "Escape" ||
+        event.key === "Enter" ||
+        event.key === " " ||
+        event.key === "Tab"
+      ) {
         triggerSkip();
       }
     }
@@ -222,6 +240,7 @@ export function SkillSphere({
     }
 
     if (shouldRunIntro) {
+      setIntroChromeInert(true);
       container.style.transition = "none";
       container.style.transform = computeCenterTransform(container);
       container.style.willChange = "transform";
@@ -285,6 +304,7 @@ export function SkillSphere({
       if (introStarted && document.documentElement.dataset.intro) {
         finishIntroCleanup();
       } else if (shouldRunIntro) {
+        setIntroChromeInert(false);
         container.style.transform = "";
         container.style.transition = "";
         container.style.willChange = "";
@@ -336,9 +356,9 @@ export function SkillSphere({
       ) : (
         <>
           {variant === "stage" && (
-            <p className="intro-readout text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 sm:text-xs">
+            <h2 className="intro-readout text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">
               Technologien, mit denen ich arbeite
-            </p>
+            </h2>
           )}
           <div
             className={
@@ -353,12 +373,40 @@ export function SkillSphere({
               className={`intro-sphere-stage ${sizeClass}`}
             />
           </div>
+          {/* Keyboard & screen-reader accessible mirror of the interactive WebGL skills */}
+          <div
+            role="group"
+            aria-label="Technologien auswählen"
+            className="sr-only focus-within:not-sr-only focus-within:mt-2 focus-within:flex focus-within:max-w-[560px] focus-within:flex-wrap focus-within:justify-center focus-within:gap-1.5"
+          >
+            {SKILLS.map((skill) => {
+              const isSelected = active === skill;
+              return (
+                <button
+                  key={skill}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setActive(skill);
+                    onSkillClick?.(skill);
+                  }}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground"
+                      : "tag-chip text-foreground/90"
+                  }`}
+                >
+                  {skill}
+                </button>
+              );
+            })}
+          </div>
         </>
       )}
 
       {/* Interactive proof readout */}
       <div
-        className={`intro-readout inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground/85 ${
+        className={`intro-readout inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground ${
           variant === "compact" ? "mt-1" : "-mt-2"
         }`}
         aria-live="polite"
@@ -391,7 +439,7 @@ export function SkillSphere({
               onClick={() => setActive(null)}
               aria-label="Auswahl zurücksetzen"
               title="Zurücksetzen"
-              className="ml-0.5 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+              className="relative ml-0.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors before:absolute before:-inset-2 before:content-[''] hover:bg-foreground/10 hover:text-foreground"
             >
               <svg
                 aria-hidden="true"

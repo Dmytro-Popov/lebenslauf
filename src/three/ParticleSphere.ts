@@ -46,6 +46,7 @@ export class ParticleSphere {
   private readonly baseColorObj = new THREE.Color();
   private readonly accentColorObj = new THREE.Color();
   private readonly baseOpacity = 0.78;
+  private settled = true;
   private introActive = false;
   private introStart: Float32Array | null = null;
   private introDelay: Float32Array | null = null;
@@ -87,6 +88,7 @@ export class ParticleSphere {
       }
       this.current = Float32Array.from(this.introStart);
       this.introActive = true;
+      this.settled = false;
     } else {
       this.current = Float32Array.from(buffer);
     }
@@ -175,6 +177,7 @@ export class ParticleSphere {
     this.attribute.needsUpdate = true;
     (this.object.material as THREE.PointsMaterial).opacity = this.baseOpacity;
     this.introActive = false;
+    this.settled = true;
   }
 
   /**
@@ -182,8 +185,15 @@ export class ParticleSphere {
    * ray передаётся в локальных координатах группы; null — возврат на место.
    */
   update(ray: THREE.Ray | null, options = { radius: 0.55, strength: 0.35 }): void {
+    if (ray !== null) {
+      this.settled = false;
+    } else if (this.settled) {
+      return;
+    }
+
     const { radius, strength } = options;
     const base = this.positions;
+    let moved = false;
     for (let i = 0; i < base.length; i++) {
       const p = base[i];
       let tx = p.x;
@@ -205,9 +215,26 @@ export class ParticleSphere {
       }
 
       const i3 = i * 3;
-      this.current[i3] += (tx - this.current[i3]) * 0.12;
-      this.current[i3 + 1] += (ty - this.current[i3 + 1]) * 0.12;
-      this.current[i3 + 2] += (tz - this.current[i3 + 2]) * 0.12;
+      const dx = tx - this.current[i3];
+      const dy = ty - this.current[i3 + 1];
+      const dz = tz - this.current[i3 + 2];
+      if (dx * dx + dy * dy + dz * dz > 1e-10) {
+        moved = true;
+      }
+      this.current[i3] += dx * 0.12;
+      this.current[i3 + 1] += dy * 0.12;
+      this.current[i3 + 2] += dz * 0.12;
+    }
+
+    if (!moved && ray === null) {
+      for (let i = 0; i < base.length; i++) {
+        const p = base[i];
+        const i3 = i * 3;
+        this.current[i3] = p.x;
+        this.current[i3 + 1] = p.y;
+        this.current[i3 + 2] = p.z;
+      }
+      this.settled = true;
     }
     this.attribute.needsUpdate = true;
   }
