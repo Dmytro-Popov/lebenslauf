@@ -13,6 +13,8 @@ import { lerp, themeColor } from "./Utils";
 export interface SphereSceneOptions {
   container: HTMLElement;
   skills: string[];
+  intro?: boolean;
+  onAssemblyComplete?: () => void;
   onSkillClick?: (skill: string) => void;
 }
 
@@ -32,6 +34,10 @@ export class SphereScene {
   private readonly themeObserver: MutationObserver;
   private readonly reducedMotionQuery: MediaQueryList;
   private prefersReducedMotion: boolean;
+  private introActive: boolean;
+  private introElapsedMs = 0;
+  private assemblyNotified = false;
+  private readonly onAssemblyComplete?: () => void;
   private isVisible = true;
   private readonly container: HTMLElement;
   private readonly raycaster = new THREE.Raycaster();
@@ -65,7 +71,19 @@ export class SphereScene {
 
     this.cameraController = new CameraController(RADIUS * 2.82);
 
-    this.particles = new ParticleSphere(pointCount, RADIUS, dotColor, accentColor, pointSize);
+    this.reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.prefersReducedMotion = this.reducedMotionQuery.matches;
+    this.introActive = Boolean(options.intro) && !this.prefersReducedMotion;
+    this.onAssemblyComplete = options.onAssemblyComplete;
+
+    this.particles = new ParticleSphere(
+      pointCount,
+      RADIUS,
+      dotColor,
+      accentColor,
+      pointSize,
+      this.introActive,
+    );
     this.skills = new SkillsManager({
       skills: options.skills,
       radius: RADIUS,
@@ -73,6 +91,9 @@ export class SphereScene {
       accentColor,
       onSkillClick: options.onSkillClick,
     });
+    if (this.introActive) {
+      this.skills.setIntroVisibility(0);
+    }
 
     this.group.add(this.particles.object, this.skills.object);
     this.scene.add(this.group);
@@ -91,8 +112,6 @@ export class SphereScene {
       attributeFilter: ["class"],
     });
 
-    this.reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    this.prefersReducedMotion = this.reducedMotionQuery.matches;
     this.reducedMotionQuery.addEventListener("change", this.handleReducedMotionChange);
 
     this.loop = new AnimationLoop((delta) => this.render(delta));
@@ -121,7 +140,17 @@ export class SphereScene {
 
   private handleReducedMotionChange = (event: MediaQueryListEvent): void => {
     this.prefersReducedMotion = event.matches;
+    if (this.prefersReducedMotion && this.introActive) {
+      this.skipIntro();
+    }
   };
+
+  /** Мгновенно завершает интро-сборку и проявление подписей. */
+  skipIntro(): void {
+    this.introActive = false;
+    this.particles.finishIntro();
+    this.skills.setIntroVisibility(1);
+  }
 
   private updateThemeColors(): void {
     const dotColor = themeColor("--foreground", "#eef2f7");
@@ -146,6 +175,46 @@ export class SphereScene {
 
   private render(delta: number): void {
     this.mouse.update();
+
+    if (this.introActive) {
+      const dtMs = delta * 16.6667;
+      this.introElapsedMs += dtMs;
+
+      const boost = Math.max(0, 1 - this.introElapsedMs / 1850);
+      this.rotateWorld(this.axisY, (0.0012 + 0.003 * boost * boost) * delta);
+      this.rotateWorld(this.axisX, 0.00012 * delta);
+
+      this.group.position.x = lerp(this.group.position.x, 0, 0.12);
+      this.group.position.y = lerp(this.group.position.y, 0, 0.12);
+      this.scene.rotation.x = lerp(this.scene.rotation.x, 0, 0.12);
+      this.scene.rotation.y = lerp(this.scene.rotation.y, 0, 0.12);
+
+      this.skills.clearPointer();
+      this.renderer.domElement.style.cursor = "default";
+
+      this.group.updateWorldMatrix(true, false);
+
+      const assembled = this.particles.updateAssembly(this.introElapsedMs);
+      if (assembled) {
+        if (!this.assemblyNotified) {
+          this.assemblyNotified = true;
+          this.onAssemblyComplete?.();
+        }
+        this.particles.update(null);
+      }
+
+      const t = THREE.MathUtils.clamp((this.introElapsedMs - 1700) / 1150, 0, 1);
+      this.skills.setIntroVisibility(1 - Math.pow(1 - t, 3));
+
+      this.skills.update();
+      this.renderer.render(this.scene, this.cameraController.camera);
+
+      if (this.introElapsedMs >= 2950) {
+        this.introActive = false;
+        this.skills.setIntroVisibility(1);
+      }
+      return;
+    }
 
     const dragging = this.mouse.isDragging;
 

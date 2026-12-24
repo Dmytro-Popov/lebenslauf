@@ -10,7 +10,11 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PROFILE } from "@/data/portfolio";
 
-export function ProfileSidebar() {
+interface ProfileSidebarProps {
+  className?: string;
+}
+
+export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
@@ -39,7 +43,9 @@ export function ProfileSidebar() {
   };
 
   return (
-    <aside className="surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-5">
+    <aside
+      className={`surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-5 ${className}`}
+    >
       {/* Pure typographic header (no avatar / monogram) */}
       <div>
         <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">

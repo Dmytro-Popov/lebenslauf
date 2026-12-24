@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useCallback, useRef } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
@@ -70,6 +70,12 @@ function Index() {
 
   const activeTab: TabId = tab ?? "start";
 
+  useEffect(() => {
+    if (activeTab !== "start" && document.documentElement.dataset.intro) {
+      delete document.documentElement.dataset.intro;
+    }
+  }, [activeTab]);
+
   const setTab = useCallback(
     (next: TabId) => {
       void navigate({
@@ -102,7 +108,7 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Skip link for keyboard users */}
       <a
         href="#main-content"
@@ -114,12 +120,12 @@ function Index() {
       <div className="mx-auto w-[94%] max-w-[1360px] px-2 py-6 sm:px-4 sm:py-8 lg:py-10 print:w-full print:max-w-full print:px-0 print:py-0">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-12 print:block">
           {/* Left sticky profile sidebar */}
-          <ProfileSidebar />
+          <ProfileSidebar className="intro-sidebar" />
 
           {/* Right tabbed content column */}
           <main id="main-content" className="min-w-0">
             {/* Pill tab navigation (screen only) */}
-            <div className="no-print sticky top-3 z-30 mb-5 lg:static">
+            <div className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static">
               <div
                 role="tablist"
                 aria-label="Bereiche"

@@ -55,6 +55,7 @@ export class SkillsManager {
   private readonly accentColor: THREE.Color;
   private readonly tmpWorld = new THREE.Vector3();
   private hovered: SkillSprite | null = null;
+  private introVisibility = 1;
   private readonly onSkillClick?: (skill: string) => void;
 
   constructor(options: SkillsOptions) {
@@ -87,8 +88,17 @@ export class SkillsManager {
     });
   }
 
+  /** Управляет прозрачностью и масштабом подписей во время интро-анимации. */
+  setIntroVisibility(value: number): void {
+    this.introVisibility = THREE.MathUtils.clamp(value, 0, 1);
+  }
+
   /** Обновляет hover по нормализованным координатам указателя. */
   updatePointer(pointer: THREE.Vector2, camera: THREE.Camera): boolean {
+    if (this.introVisibility < 0.85) {
+      this.hovered = null;
+      return false;
+    }
     this.raycaster.setFromCamera(pointer, camera);
     const hits = this.raycaster.intersectObjects(this.object.children, false);
     this.hovered = hits.length
@@ -104,7 +114,10 @@ export class SkillsManager {
   /** Плавная анимация hover-состояний и глубины (depth-fade). Без аллокаций в кадре. */
   update(): void {
     const maxZ = this.radius * 1.05;
+    const introScale = 0.88 + 0.12 * this.introVisibility;
+    const isVisible = this.introVisibility > 0.01;
     for (const item of this.items) {
+      item.sprite.visible = isVisible;
       const target = item === this.hovered ? 1 : 0;
       item.hoverAmount = lerp(item.hoverAmount, target, 0.12);
 
@@ -115,13 +128,13 @@ export class SkillsManager {
 
       const depthScale = 0.84 + depthCurve * 0.22;
       const hoverScale = 1 + item.hoverAmount * 0.35;
-      const scale = depthScale * hoverScale;
+      const scale = depthScale * hoverScale * introScale;
       item.sprite.scale.set(item.baseScale.x * scale, item.baseScale.y * scale, 1);
 
       const material = item.sprite.material as THREE.SpriteMaterial;
       material.color.copy(this.baseColor).lerp(this.accentColor, item.hoverAmount);
       const baseOpacity = 0.2 + depthCurve * 0.8;
-      material.opacity = lerp(baseOpacity, 1, item.hoverAmount);
+      material.opacity = lerp(baseOpacity, 1, item.hoverAmount) * this.introVisibility;
       // Лёгкое «свечение»: активное слово выносится поверх остальных.
       material.depthTest = item.hoverAmount < 0.5;
     }

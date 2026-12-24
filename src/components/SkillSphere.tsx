@@ -85,6 +85,26 @@ interface SkillSphereProps {
   className?: string;
 }
 
+function computeCenterTransform(el: HTMLElement): string {
+  const prevTransform = el.style.transform;
+  el.style.transform = "";
+  const rect = el.getBoundingClientRect();
+  el.style.transform = prevTransform;
+
+  const vpW = window.innerWidth;
+  const vpH = window.innerHeight;
+  const dx = vpW / 2 - (rect.left + rect.width / 2);
+  const dy = vpH / 2 - (rect.top + rect.height / 2);
+  const isDesktop = vpW >= 1024;
+  const maxDim = Math.min(vpW * (isDesktop ? 0.86 : 0.9), vpH * 0.84);
+  const rawScale = rect.width > 0 ? maxDim / rect.width : 1.25;
+  const scale = isDesktop
+    ? Math.min(Math.max(rawScale, 1.18), 1.38)
+    : Math.min(Math.max(rawScale, 1.06), 1.22);
+
+  return `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+}
+
 export function SkillSphere({
   onSkillClick,
   onNavigateTab,
@@ -101,37 +121,170 @@ export function SkillSphere({
     if (!container) return;
 
     let disposed = false;
-    let scene: { dispose: () => void } | null = null;
+    let scene: { dispose: () => void; skipIntro: () => void } | null = null;
+    let doneTimer: number | null = null;
+    let failsafeTimer: number | null = null;
+    let skipTimer: number | null = null;
+    let listenersAttached = false;
+    let introFinished = false;
+    let introStarted = false;
+    let moveStarted = false;
+
+    const shouldRunIntro = document.documentElement.dataset.intro === "pending";
+
+    const clearIntroTimers = () => {
+      if (doneTimer !== null) {
+        window.clearTimeout(doneTimer);
+        doneTimer = null;
+      }
+      if (failsafeTimer !== null) {
+        window.clearTimeout(failsafeTimer);
+        failsafeTimer = null;
+      }
+      if (skipTimer !== null) {
+        window.clearTimeout(skipTimer);
+        skipTimer = null;
+      }
+    };
+
+    const removeSkipListeners = () => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      window.removeEventListener("pointerdown", handlePointerSkip);
+      window.removeEventListener("keydown", handleKeySkip);
+      window.removeEventListener("resize", handleResizeSkip);
+    };
+
+    const finishIntroCleanup = () => {
+      if (introFinished) return;
+      introFinished = true;
+      clearIntroTimers();
+      removeSkipListeners();
+      container.style.transform = "";
+      container.style.transition = "";
+      container.style.willChange = "";
+      delete document.documentElement.dataset.intro;
+    };
+
+    const startMove = () => {
+      if (disposed || introFinished || moveStarted) return;
+      moveStarted = true;
+      if (failsafeTimer !== null) {
+        window.clearTimeout(failsafeTimer);
+        failsafeTimer = null;
+      }
+      document.documentElement.dataset.intro = "moving";
+      container.style.transition = "transform 1450ms cubic-bezier(0.22, 1, 0.36, 1)";
+      container.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
+      doneTimer = window.setTimeout(() => {
+        doneTimer = null;
+        finishIntroCleanup();
+      }, 1520);
+    };
+
+    const triggerSkip = () => {
+      if (introFinished || !document.documentElement.dataset.intro) return;
+      moveStarted = true;
+      if (failsafeTimer !== null) {
+        window.clearTimeout(failsafeTimer);
+        failsafeTimer = null;
+      }
+      if (doneTimer !== null) {
+        window.clearTimeout(doneTimer);
+        doneTimer = null;
+      }
+      removeSkipListeners();
+      scene?.skipIntro();
+      document.documentElement.dataset.intro = "skipping";
+      container.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
+      container.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
+      skipTimer = window.setTimeout(() => {
+        finishIntroCleanup();
+      }, 280);
+    };
+
+    function handlePointerSkip() {
+      triggerSkip();
+    }
+
+    function handleKeySkip(event: KeyboardEvent) {
+      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+        triggerSkip();
+      }
+    }
+
+    function handleResizeSkip() {
+      triggerSkip();
+    }
+
+    if (shouldRunIntro) {
+      container.style.transition = "none";
+      container.style.transform = computeCenterTransform(container);
+      container.style.willChange = "transform";
+      failsafeTimer = window.setTimeout(() => {
+        finishIntroCleanup();
+      }, 5000);
+    }
 
     const waitForFonts =
       "fonts" in document
         ? Promise.race([
             document.fonts.ready,
             new Promise<void>((resolve) => {
-              window.setTimeout(resolve, 600);
+              window.setTimeout(resolve, 400);
             }),
           ])
         : Promise.resolve();
 
-    void waitForFonts
-      .then(() => import("@/three/SphereScene"))
-      .then(({ SphereScene }) => {
+    void Promise.all([import("@/three/SphereScene"), waitForFonts])
+      .then(([{ SphereScene }]) => {
         if (disposed) return;
+
+        const activeIntro = shouldRunIntro && document.documentElement.dataset.intro === "pending";
+
+        if (activeIntro) {
+          container.style.transition = "none";
+          container.style.transform = computeCenterTransform(container);
+        }
+
         scene = new SphereScene({
           container,
           skills: SKILLS,
+          intro: activeIntro,
+          onAssemblyComplete: activeIntro ? startMove : undefined,
           onSkillClick: (skill) => {
             setActive(skill);
             onSkillClick?.(skill);
           },
         });
+
+        if (activeIntro) {
+          introStarted = true;
+          void container.offsetWidth;
+          document.documentElement.dataset.intro = "assembling";
+
+          listenersAttached = true;
+          window.addEventListener("pointerdown", handlePointerSkip, { passive: true });
+          window.addEventListener("keydown", handleKeySkip);
+          window.addEventListener("resize", handleResizeSkip, { passive: true });
+        }
       })
       .catch(() => {
+        if (shouldRunIntro) finishIntroCleanup();
         if (!disposed) setWebglFailed(true);
       });
 
     return () => {
       disposed = true;
+      clearIntroTimers();
+      removeSkipListeners();
+      if (introStarted && document.documentElement.dataset.intro) {
+        finishIntroCleanup();
+      } else if (shouldRunIntro) {
+        container.style.transform = "";
+        container.style.transition = "";
+        container.style.willChange = "";
+      }
       scene?.dispose();
     };
   }, [onSkillClick]);
@@ -184,13 +337,17 @@ export function SkillSphere({
               : "flex w-full items-center justify-center"
           }
         >
-          <div ref={containerRef} aria-hidden="true" className={sizeClass} />
+          <div
+            ref={containerRef}
+            aria-hidden="true"
+            className={`intro-sphere-stage ${sizeClass}`}
+          />
         </div>
       )}
 
       {/* Interactive proof readout */}
       <div
-        className={`inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground/85 ${
+        className={`intro-readout inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground/85 ${
           variant === "compact" ? "mt-1" : "-mt-2"
         }`}
         aria-live="polite"

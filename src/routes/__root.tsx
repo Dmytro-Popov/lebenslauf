@@ -69,6 +69,7 @@ function ErrorComponent({ reset }: { error: unknown; reset: () => void }) {
 }
 
 const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&!window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}`;
+const INTRO_INIT_SCRIPT = `try{var isHome=window.location.pathname==="/";var hasTab=new URLSearchParams(window.location.search).has("tab");var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(isHome&&!hasTab&&!reduced){document.documentElement.dataset.intro="pending";}}catch(e){}`;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -104,6 +105,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_INIT_SCRIPT }} />
       </head>
       <body>
         {children}
