@@ -13,10 +13,14 @@ export class CameraController {
   }
 
   resize(width: number, height: number): void {
-    this.camera.aspect = width / Math.max(1, height);
-    // На узких экранах слегка отодвигаем камеру, чтобы сфера влезала целиком.
-    const compensation = this.camera.aspect < 1 ? 1 / this.camera.aspect : 1;
-    this.camera.position.z = this.distance * Math.min(compensation, 1.6);
+    const aspect = width / Math.max(1, height);
+    this.camera.aspect = aspect;
+    // Запас по вертикали и горизонтали, чтобы длинные подписи навыков
+    // не обрезались у краёв canvas даже при hover и параллаксе.
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+    const minZForHeight = 2.42 / tanHalfFov;
+    const minZForWidth = 3.08 / (tanHalfFov * Math.max(aspect, 0.5));
+    this.camera.position.z = Math.max(this.distance, minZForHeight, minZForWidth);
     this.camera.updateProjectionMatrix();
   }
 }

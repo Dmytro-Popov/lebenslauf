@@ -96,11 +96,15 @@ function computeCenterTransform(el: HTMLElement): string {
   const dx = vpW / 2 - (rect.left + rect.width / 2);
   const dy = vpH / 2 - (rect.top + rect.height / 2);
   const isDesktop = vpW >= 1024;
-  const maxDim = Math.min(vpW * (isDesktop ? 0.86 : 0.9), vpH * 0.84);
-  const rawScale = rect.width > 0 ? maxDim / rect.width : 1.25;
+  const maxW = vpW * (isDesktop ? 0.92 : 0.96);
+  const maxH = vpH * 0.86;
+  const fitScale = Math.min(
+    rect.width > 0 ? maxW / rect.width : 1.25,
+    rect.height > 0 ? maxH / rect.height : 1.25,
+  );
   const scale = isDesktop
-    ? Math.min(Math.max(rawScale, 1.18), 1.38)
-    : Math.min(Math.max(rawScale, 1.06), 1.22);
+    ? Math.min(Math.max(fitScale, 1.12), 1.32)
+    : Math.min(Math.max(fitScale, 1.04), 1.18);
 
   return `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
 }
@@ -294,7 +298,7 @@ export function SkillSphere({
     variant === "compact"
       ? "mx-auto aspect-square w-full max-w-[min(100%,300px)] sm:max-w-[min(100%,350px)] lg:max-w-[min(100%,370px)]"
       : variant === "stage"
-        ? "mx-auto aspect-square w-full max-w-[min(100%,440px)] sm:max-w-[min(100%,540px)] lg:max-w-[min(100%,68vh,620px)] xl:max-w-[min(100%,74vh,680px)]"
+        ? "mx-auto w-full aspect-[1.08/1] sm:aspect-[1.22/1] lg:aspect-[1.3/1] max-w-[min(100%,520px)] sm:max-w-[min(100%,680px)] lg:max-w-[min(100%,86vh,820px)] xl:max-w-[min(100%,94vh,900px)]"
         : "mx-auto aspect-square w-full max-w-[min(100%,440px)] md:max-w-[min(100%,540px)] lg:max-w-[min(100%,72vh,640px)] xl:max-w-[min(100%,76vh,700px)]";
 
   return (
