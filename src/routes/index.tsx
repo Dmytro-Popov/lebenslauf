@@ -4,6 +4,7 @@ import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   ABOUT_TEXT,
   CAREER,
@@ -126,67 +127,69 @@ function Index() {
           <main id="main-content" className="min-w-0">
             {/* Pill tab navigation (screen only) */}
             <div className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static">
-              <div
-                role="tablist"
-                aria-label="Bereiche"
-                className="tab-bar grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-1 rounded-full p-1 sm:grid-cols-[1fr_auto_1fr]"
-              >
-                {(() => {
-                  const startTab = TABS[0];
-                  const isStartActive = activeTab === startTab.id;
-                  return (
-                    <button
-                      ref={(el) => {
-                        tabRefs.current[startTab.id] = el;
-                      }}
-                      id={`tab-${startTab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isStartActive}
-                      aria-controls={`panel-${startTab.id}`}
-                      aria-label={startTab.label}
-                      title={startTab.label}
-                      tabIndex={isStartActive ? 0 : -1}
-                      data-active={isStartActive ? "true" : undefined}
-                      onClick={() => setTab(startTab.id)}
-                      onKeyDown={(event) => handleTabKeyDown(event, 0)}
-                      className="tab-trigger flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center justify-self-start rounded-full sm:h-9 sm:w-9"
-                    >
-                      <OrbitIcon
-                        className={`h-[18px] w-[18px] ${isStartActive ? "text-primary" : ""}`}
-                      />
-                      <span className="sr-only">{startTab.label}</span>
-                    </button>
-                  );
-                })()}
-
-                <div
-                  role="presentation"
-                  className="contents sm:flex sm:items-center sm:gap-1 sm:justify-self-center"
-                >
-                  {TABS.slice(1).map((item, idx) => {
-                    const isActive = activeTab === item.id;
+              <div className="tab-bar grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-full p-1 sm:grid-cols-[1fr_auto_1fr]">
+                <div role="tablist" aria-label="Bereiche" className="contents">
+                  {(() => {
+                    const startTab = TABS[0];
+                    const isStartActive = activeTab === startTab.id;
                     return (
                       <button
-                        key={item.id}
                         ref={(el) => {
-                          tabRefs.current[item.id] = el;
+                          tabRefs.current[startTab.id] = el;
                         }}
-                        id={`tab-${item.id}`}
+                        id={`tab-${startTab.id}`}
                         type="button"
                         role="tab"
-                        aria-selected={isActive}
-                        aria-controls={`panel-${item.id}`}
-                        tabIndex={isActive ? 0 : -1}
-                        data-active={isActive ? "true" : undefined}
-                        onClick={() => setTab(item.id)}
-                        onKeyDown={(event) => handleTabKeyDown(event, idx + 1)}
-                        className="tab-trigger flex min-h-11 cursor-pointer items-center justify-center rounded-full px-1.5 text-[11px] font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
+                        aria-selected={isStartActive}
+                        aria-controls={`panel-${startTab.id}`}
+                        aria-label={startTab.label}
+                        title={startTab.label}
+                        tabIndex={isStartActive ? 0 : -1}
+                        data-active={isStartActive ? "true" : undefined}
+                        onClick={() => setTab(startTab.id)}
+                        onKeyDown={(event) => handleTabKeyDown(event, 0)}
+                        className="tab-trigger relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center justify-self-start rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
                       >
-                        {item.label}
+                        <OrbitIcon
+                          className={`h-[18px] w-[18px] ${isStartActive ? "text-primary" : ""}`}
+                        />
+                        <span className="sr-only">{startTab.label}</span>
                       </button>
                     );
-                  })}
+                  })()}
+
+                  <div
+                    role="presentation"
+                    className="no-scrollbar flex min-w-0 items-center justify-around gap-0.5 overflow-x-auto sm:gap-1 sm:overflow-visible sm:justify-self-center"
+                  >
+                    {TABS.slice(1).map((item, idx) => {
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          ref={(el) => {
+                            tabRefs.current[item.id] = el;
+                          }}
+                          id={`tab-${item.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-controls={`panel-${item.id}`}
+                          tabIndex={isActive ? 0 : -1}
+                          data-active={isActive ? "true" : undefined}
+                          onClick={() => setTab(item.id)}
+                          onKeyDown={(event) => handleTabKeyDown(event, idx + 1)}
+                          className="tab-trigger flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-1.5 text-[11px] font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center justify-self-end pr-1">
+                  <ThemeToggle />
                 </div>
               </div>
             </div>
@@ -199,7 +202,7 @@ function Index() {
                   id="panel-start"
                   role="tabpanel"
                   aria-labelledby="tab-start"
-                  className="tab-panel flex flex-col items-center pt-4 sm:pt-6"
+                  className="tab-panel flex flex-col items-center pt-1 sm:pt-2"
                 >
                   <SkillSphere variant="stage" onNavigateTab={setTab} />
                 </section>

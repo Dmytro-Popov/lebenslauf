@@ -334,19 +334,26 @@ export function SkillSphere({
           </div>
         </div>
       ) : (
-        <div
-          className={
-            variant === "stage"
-              ? "flex w-full flex-1 items-center justify-center"
-              : "flex w-full items-center justify-center"
-          }
-        >
+        <>
+          {variant === "stage" && (
+            <p className="intro-readout text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 sm:text-xs">
+              Technologien, mit denen ich arbeite
+            </p>
+          )}
           <div
-            ref={containerRef}
-            aria-hidden="true"
-            className={`intro-sphere-stage ${sizeClass}`}
-          />
-        </div>
+            className={
+              variant === "stage"
+                ? "flex w-full flex-1 items-center justify-center"
+                : "flex w-full items-center justify-center"
+            }
+          >
+            <div
+              ref={containerRef}
+              aria-hidden="true"
+              className={`intro-sphere-stage ${sizeClass}`}
+            />
+          </div>
+        </>
       )}
 
       {/* Interactive proof readout */}

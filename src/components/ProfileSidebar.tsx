@@ -7,7 +7,6 @@ import {
   MailIcon,
   PrinterIcon,
 } from "@/components/Icons";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { PROFILE } from "@/data/portfolio";
 
 interface ProfileSidebarProps {
@@ -138,8 +137,8 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </span>
       </div>
 
-      {/* Footer utility row: PDF print + ThemeToggle */}
-      <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
+      {/* Footer utility row: PDF print */}
+      <div className="no-print mt-6 border-t border-border pt-4">
         <button
           type="button"
           onClick={() => window.print()}
@@ -148,8 +147,6 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
           <PrinterIcon className="h-3.5 w-3.5 text-primary" />
           <span>PDF drucken</span>
         </button>
-
-        <ThemeToggle />
       </div>
     </aside>
   );
