@@ -57,16 +57,16 @@ const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; la
     label: "Werdegang",
   },
   MySQL: {
-    detail: "Datenbankarchitektur · BBQ (IHK)",
-    href: "#werdegang",
-    tab: "werdegang",
-    label: "Werdegang",
+    detail: "Relationale Datenbanken · BBQ (IHK)",
+    href: "#skills",
+    tab: "skills",
+    label: "Skills",
   },
   "GenAI / MCP": {
-    detail: "DKompass KI-Chat · LLM-Integration",
-    href: "#projekte",
-    tab: "projekte",
-    label: "Projekte",
+    detail: "LLM-APIs, MCP & Agentic AI · WBS",
+    href: "#skills",
+    tab: "skills",
+    label: "Skills",
   },
   WordPress: {
     detail: "Pflichtpraktikum · ADence GmbH",
@@ -80,7 +80,7 @@ const SKILLS = Object.keys(SKILL_PROOF);
 
 interface SkillSphereProps {
   onSkillClick?: (skill: string) => void;
-  onNavigateTab?: (tab: TabId) => void;
+  onNavigateTab?: (tab: TabId, highlightSkill?: string) => void;
   variant?: "stage" | "compact" | "hero";
   className?: string;
 }
@@ -363,12 +363,6 @@ export function SkillSphere({
         }`}
         aria-live="polite"
       >
-        <span
-          aria-hidden="true"
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-            active ? "bg-primary" : "bg-muted-foreground/45"
-          }`}
-        />
         {active && proof ? (
           <span
             key={active}
@@ -379,7 +373,7 @@ export function SkillSphere({
             {onNavigateTab ? (
               <button
                 type="button"
-                onClick={() => onNavigateTab(proof.tab)}
+                onClick={() => onNavigateTab(proof.tab, active)}
                 className="cursor-pointer font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary"
               >
                 {proof.label} →

@@ -1,10 +1,11 @@
-import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
 import {
   ABOUT_TEXT,
   CAREER,
@@ -70,6 +71,11 @@ function Index() {
   });
 
   const activeTab: TabId = tab ?? "start";
+  const [highlightedSkill, setHighlightedSkill] = useState<{
+    skill: string;
+    nonce: number;
+  } | null>(null);
+  const activeHighlight = highlightedSkill?.skill ?? null;
 
   useEffect(() => {
     if (activeTab !== "start" && document.documentElement.dataset.intro) {
@@ -77,8 +83,36 @@ function Index() {
     }
   }, [activeTab]);
 
+  useEffect(() => {
+    if (!highlightedSkill) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const target = document.querySelector<HTMLElement>("[data-skill-highlight='true']");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const outOfView = rect.top < 96 || rect.bottom > window.innerHeight - 48;
+      if (outOfView) {
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "center",
+        });
+      }
+    });
+
+    const timeoutId = window.setTimeout(() => {
+      setHighlightedSkill(null);
+    }, 2950);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [highlightedSkill, activeTab]);
+
   const setTab = useCallback(
-    (next: TabId) => {
+    (next: TabId, highlightSkill?: string) => {
+      setHighlightedSkill(highlightSkill ? { skill: highlightSkill, nonce: Date.now() } : null);
       void navigate({
         search: next === "start" ? {} : { tab: next },
         resetScroll: false,
@@ -280,7 +314,11 @@ function Index() {
                 >
                   <div className="space-y-4">
                     {FEATURED_PROJECTS.map((project) => (
-                      <ProjectCard key={project.id} project={project} />
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        highlightSkill={activeHighlight}
+                      />
                     ))}
                   </div>
 
@@ -316,19 +354,25 @@ function Index() {
                               </a>
                             </div>
                             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
-                              {project.description}
+                              <HighlightedText text={project.description} skill={activeHighlight} />
                             </p>
                           </div>
 
                           <div className="mt-4 flex flex-wrap gap-1.5">
-                            {project.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground"
-                              >
-                                {tag}
-                              </span>
-                            ))}
+                            {project.tags.map((tag) => {
+                              const isHighlighted = matchesSkillChip(tag, activeHighlight);
+                              return (
+                                <span
+                                  key={tag}
+                                  data-skill-highlight={isHighlighted ? "true" : undefined}
+                                  className={`tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground ${
+                                    isHighlighted ? "skill-chip-highlight" : ""
+                                  }`}
+                                >
+                                  {tag}
+                                </span>
+                              );
+                            })}
                           </div>
                         </article>
                       ))}
@@ -374,9 +418,13 @@ function Index() {
                                 <li key={point} className="flex gap-2.5">
                                   <span
                                     aria-hidden="true"
-                                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/85"
-                                  />
-                                  <span className="leading-relaxed">{point}</span>
+                                    className="shrink-0 leading-relaxed text-muted-foreground/55 select-none"
+                                  >
+                                    –
+                                  </span>
+                                  <span className="leading-relaxed">
+                                    <HighlightedText text={point} skill={activeHighlight} />
+                                  </span>
                                 </li>
                               ))}
                             </ul>
@@ -445,14 +493,20 @@ function Index() {
                           {group}
                         </h2>
                         <ul className="mt-3.5 flex flex-wrap gap-2">
-                          {items.map((item) => (
-                            <li
-                              key={item}
-                              className="tag-chip rounded-lg px-3 py-1.5 text-xs font-medium text-foreground/90 sm:text-sm"
-                            >
-                              {item}
-                            </li>
-                          ))}
+                          {items.map((item) => {
+                            const isHighlighted = matchesSkillChip(item, activeHighlight);
+                            return (
+                              <li
+                                key={item}
+                                data-skill-highlight={isHighlighted ? "true" : undefined}
+                                className={`tag-chip rounded-lg px-3 py-1.5 text-xs font-medium text-foreground/90 sm:text-sm ${
+                                  isHighlighted ? "skill-chip-highlight" : ""
+                                }`}
+                              >
+                                {item}
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     ))}

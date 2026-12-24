@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { ChevronDownIcon, CodeIcon, ExternalArrowIcon, GithubIcon } from "@/components/Icons";
 import type { FeaturedProject } from "@/data/portfolio";
+import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
 
 interface ProjectCardProps {
   project: FeaturedProject;
+  highlightSkill?: string | null;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps) {
   const [open, setOpen] = useState(false);
   const panelId = `project-details-${project.id}`;
 
@@ -46,18 +48,24 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         <p className="mt-3 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-          {project.description}
+          <HighlightedText text={project.description} skill={highlightSkill} />
         </p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground"
-            >
-              {tag}
-            </span>
-          ))}
+          {project.tags.map((tag) => {
+            const isHighlighted = matchesSkillChip(tag, highlightSkill);
+            return (
+              <span
+                key={tag}
+                data-skill-highlight={isHighlighted ? "true" : undefined}
+                className={`tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground ${
+                  isHighlighted ? "skill-chip-highlight" : ""
+                }`}
+              >
+                {tag}
+              </span>
+            );
+          })}
         </div>
       </div>
 
@@ -105,9 +113,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
                   <li key={point} className="flex gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/85"
-                    />
-                    <span className="leading-relaxed">{point}</span>
+                      className="shrink-0 leading-relaxed text-muted-foreground/55 select-none"
+                    >
+                      –
+                    </span>
+                    <span className="leading-relaxed">
+                      <HighlightedText text={point} skill={highlightSkill} />
+                    </span>
                   </li>
                 ))}
               </ul>
