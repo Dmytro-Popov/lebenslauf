@@ -81,14 +81,16 @@ const SKILLS = Object.keys(SKILL_PROOF);
 interface SkillSphereProps {
   onSkillClick?: (skill: string) => void;
   onNavigateTab?: (tab: TabId) => void;
-  compact?: boolean;
+  variant?: "stage" | "compact" | "hero";
+  className?: string;
 }
 
-/**
- * Тонкая React-обёртка: монтирует ванильную Three.js-сцену в контейнер
- * с ожиданием загрузки шрифта Geist, защитой от сбоев WebGL и связкой с вкладками.
- */
-export function SkillSphere({ onSkillClick, onNavigateTab, compact = false }: SkillSphereProps) {
+export function SkillSphere({
+  onSkillClick,
+  onNavigateTab,
+  variant = "stage",
+  className = "",
+}: SkillSphereProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -135,12 +137,17 @@ export function SkillSphere({ onSkillClick, onNavigateTab, compact = false }: Sk
   }, [onSkillClick]);
 
   const proof = active ? SKILL_PROOF[active] : null;
-  const sizeClass = compact
-    ? "mx-auto aspect-square w-full max-w-[min(100%,300px)] sm:max-w-[min(100%,350px)] lg:max-w-[min(100%,370px)]"
-    : "mx-auto aspect-square w-full max-w-[min(100%,440px)] md:max-w-[min(100%,540px)] lg:max-w-[min(100%,72vh,640px)] xl:max-w-[min(100%,76vh,700px)]";
+  const sizeClass =
+    variant === "compact"
+      ? "mx-auto aspect-square w-full max-w-[min(100%,300px)] sm:max-w-[min(100%,350px)] lg:max-w-[min(100%,370px)]"
+      : variant === "stage"
+        ? "mx-auto aspect-square w-full max-w-[min(100%,440px)] sm:max-w-[min(100%,540px)] lg:max-w-[min(100%,68vh,620px)] xl:max-w-[min(100%,74vh,680px)]"
+        : "mx-auto aspect-square w-full max-w-[min(100%,440px)] md:max-w-[min(100%,540px)] lg:max-w-[min(100%,72vh,640px)] xl:max-w-[min(100%,76vh,700px)]";
 
   return (
-    <div className="skill-sphere-wrap relative flex w-full min-w-0 flex-col items-center">
+    <div
+      className={`skill-sphere-wrap relative flex w-full min-w-0 flex-col items-center ${className}`}
+    >
       {webglFailed ? (
         <div className="flex w-full max-w-[460px] flex-col gap-3 rounded-2xl p-2">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -170,19 +177,27 @@ export function SkillSphere({ onSkillClick, onNavigateTab, compact = false }: Sk
           </div>
         </div>
       ) : (
-        <div ref={containerRef} aria-hidden="true" className={sizeClass} />
+        <div
+          className={
+            variant === "stage"
+              ? "flex w-full flex-1 items-center justify-center"
+              : "flex w-full items-center justify-center"
+          }
+        >
+          <div ref={containerRef} aria-hidden="true" className={sizeClass} />
+        </div>
       )}
 
-      {/* Interactive proof readout pill */}
+      {/* Interactive proof readout */}
       <div
-        className={`tag-chip inline-flex min-h-10 max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full px-4 py-2 text-center text-xs font-medium text-muted-foreground sm:text-sm ${
-          compact ? "mt-1" : "-mt-2 sm:-mt-3"
+        className={`inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground/85 ${
+          variant === "compact" ? "mt-1" : "-mt-2"
         }`}
         aria-live="polite"
       >
         <span
           aria-hidden="true"
-          className={`h-2 w-2 shrink-0 rounded-full ${
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
             active ? "bg-primary" : "bg-muted-foreground/45"
           }`}
         />

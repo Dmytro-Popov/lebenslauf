@@ -63,9 +63,9 @@ export class SphereScene {
       : "none";
     this.renderer.domElement.style.cursor = "grab";
 
-    this.cameraController = new CameraController(RADIUS * 2.98);
+    this.cameraController = new CameraController(RADIUS * 2.82);
 
-    this.particles = new ParticleSphere(pointCount, RADIUS, dotColor, pointSize);
+    this.particles = new ParticleSphere(pointCount, RADIUS, dotColor, accentColor, pointSize);
     this.skills = new SkillsManager({
       skills: options.skills,
       radius: RADIUS,
@@ -126,7 +126,7 @@ export class SphereScene {
   private updateThemeColors(): void {
     const dotColor = themeColor("--foreground", "#eef2f7");
     const accentColor = themeColor("--primary", "#fa6e3e");
-    this.particles.setColor(dotColor);
+    this.particles.setColors(dotColor, accentColor);
     this.skills.setColors(dotColor, accentColor);
   }
 
@@ -176,9 +176,11 @@ export class SphereScene {
       : (this.skills.clearPointer(), false);
     this.renderer.domElement.style.cursor = dragging ? "grabbing" : hovering ? "pointer" : "grab";
 
+    // Обновляем мировую матрицу перед расчётом луча и глубины (depth-fade) слов.
+    this.group.updateWorldMatrix(true, false);
+
     // Точки расступаются от луча курсора (луч переводим в локальные координаты группы).
     if (this.mouse.isActive) {
-      this.group.updateWorldMatrix(true, false);
       this.raycaster.setFromCamera(this.mouse.pointer, this.cameraController.camera);
       this.localRay
         .copy(this.raycaster.ray)

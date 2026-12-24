@@ -1,6 +1,7 @@
-export type TabId = "ueber" | "projekte" | "werdegang" | "skills";
+export type TabId = "start" | "ueber" | "projekte" | "werdegang" | "skills";
 
-export const TABS: readonly { id: TabId; label: string }[] = [
+export const TABS: readonly { id: TabId; label: string; iconOnly?: boolean }[] = [
+  { id: "start", label: "3D Skill-Sphäre", iconOnly: true },
   { id: "ueber", label: "Über mich" },
   { id: "projekte", label: "Projekte" },
   { id: "werdegang", label: "Werdegang" },

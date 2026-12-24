@@ -50,12 +50,15 @@ export class SkillsManager {
   readonly object = new THREE.Group();
   private readonly items: SkillSprite[] = [];
   private readonly raycaster = new THREE.Raycaster();
+  private readonly radius: number;
   private readonly baseColor: THREE.Color;
   private readonly accentColor: THREE.Color;
+  private readonly tmpWorld = new THREE.Vector3();
   private hovered: SkillSprite | null = null;
   private readonly onSkillClick?: (skill: string) => void;
 
   constructor(options: SkillsOptions) {
+    this.radius = options.radius;
     this.baseColor = new THREE.Color(options.color);
     this.accentColor = new THREE.Color(options.accentColor);
     this.onSkillClick = options.onSkillClick;
@@ -98,16 +101,27 @@ export class SkillsManager {
     this.hovered = null;
   }
 
-  /** Плавная анимация hover-состояний. Без аллокаций в кадре. */
+  /** Плавная анимация hover-состояний и глубины (depth-fade). Без аллокаций в кадре. */
   update(): void {
+    const maxZ = this.radius * 1.05;
     for (const item of this.items) {
       const target = item === this.hovered ? 1 : 0;
       item.hoverAmount = lerp(item.hoverAmount, target, 0.12);
-      const scale = 1 + item.hoverAmount * 0.45;
+
+      // Глубина по мировой оси Z: передние слова ярче и чуть крупнее, задние мягко уходят вглубь.
+      item.sprite.getWorldPosition(this.tmpWorld);
+      const depth = THREE.MathUtils.clamp((this.tmpWorld.z / maxZ + 1) * 0.5, 0, 1);
+      const depthCurve = Math.pow(depth, 1.35);
+
+      const depthScale = 0.84 + depthCurve * 0.22;
+      const hoverScale = 1 + item.hoverAmount * 0.35;
+      const scale = depthScale * hoverScale;
       item.sprite.scale.set(item.baseScale.x * scale, item.baseScale.y * scale, 1);
+
       const material = item.sprite.material as THREE.SpriteMaterial;
       material.color.copy(this.baseColor).lerp(this.accentColor, item.hoverAmount);
-      material.opacity = 0.85 + item.hoverAmount * 0.15;
+      const baseOpacity = 0.2 + depthCurve * 0.8;
+      material.opacity = lerp(baseOpacity, 1, item.hoverAmount);
       // Лёгкое «свечение»: активное слово выносится поверх остальных.
       material.depthTest = item.hoverAmount < 0.5;
     }

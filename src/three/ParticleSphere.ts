@@ -30,14 +30,25 @@ export class ParticleSphere {
   readonly object: THREE.Points;
   private readonly texture: THREE.Texture;
   private readonly current: Float32Array;
+  private readonly colors: Float32Array;
   private readonly attribute: THREE.BufferAttribute;
+  private readonly colorAttribute: THREE.BufferAttribute;
   private readonly tmp = new THREE.Vector3();
   private readonly closest = new THREE.Vector3();
+  private readonly baseColorObj = new THREE.Color();
+  private readonly accentColorObj = new THREE.Color();
 
-  constructor(count: number, radius: number, color: string, pixelSize: number) {
+  constructor(
+    count: number,
+    radius: number,
+    color: string,
+    accentColor: string,
+    pixelSize: number,
+  ) {
     this.positions = fibonacciSphere(count, radius);
 
     const buffer = new Float32Array(this.positions.length * 3);
+    this.colors = new Float32Array(this.positions.length * 3);
     this.positions.forEach((p, i) => {
       buffer[i * 3] = p.x;
       buffer[i * 3 + 1] = p.y;
@@ -50,13 +61,18 @@ export class ParticleSphere {
     this.attribute.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute("position", this.attribute);
 
+    this.colorAttribute = new THREE.BufferAttribute(this.colors, 3);
+    geometry.setAttribute("color", this.colorAttribute);
+    this.setColors(color, accentColor);
+
     this.texture = createDotTexture();
     const material = new THREE.PointsMaterial({
-      color: new THREE.Color(color),
+      color: 0xffffff,
+      vertexColors: true,
       size: pixelSize,
       map: this.texture,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.78,
       sizeAttenuation: true,
       depthWrite: false,
     });
@@ -99,9 +115,18 @@ export class ParticleSphere {
     this.attribute.needsUpdate = true;
   }
 
-  /** Обновляет цвет точек при смене темы. */
-  setColor(color: string): void {
-    (this.object.material as THREE.PointsMaterial).color.set(color);
+  /** Обновляет базовый и акцентный цвета точек при смене темы (~10% акцентных). */
+  setColors(color: string, accentColor: string): void {
+    this.baseColorObj.set(color);
+    this.accentColorObj.set(accentColor);
+    for (let i = 0; i < this.positions.length; i++) {
+      const c = i % 10 === 0 ? this.accentColorObj : this.baseColorObj;
+      const i3 = i * 3;
+      this.colors[i3] = c.r;
+      this.colors[i3 + 1] = c.g;
+      this.colors[i3 + 2] = c.b;
+    }
+    this.colorAttribute.needsUpdate = true;
   }
 
   dispose(): void {

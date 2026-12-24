@@ -39,7 +39,7 @@ export function ProfileSidebar() {
   };
 
   return (
-    <aside className="surface-raised rounded-3xl p-6 sm:p-7 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-5">
+    <aside className="surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-5">
       {/* Pure typographic header (no avatar / monogram) */}
       <div>
         <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
@@ -84,12 +84,12 @@ export function ProfileSidebar() {
       </div>
 
       {/* Contact actions */}
-      <div className="no-print mt-5 flex flex-wrap items-center gap-2">
+      <div className="no-print mt-5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         {/* Split Email + Copy pill */}
-        <div className="split-accent-group inline-flex min-h-11 items-stretch rounded-full">
+        <div className="split-accent-group inline-flex min-h-11 shrink-0 items-stretch rounded-full">
           <a
             href={`mailto:${PROFILE.email}`}
-            className="split-accent-left inline-flex items-center gap-2 rounded-l-full pr-3 pl-4 text-xs font-semibold whitespace-nowrap"
+            className="split-accent-left inline-flex items-center gap-1.5 rounded-l-full pr-2.5 pl-3.5 text-xs font-semibold whitespace-nowrap"
           >
             <MailIcon className="h-3.5 w-3.5" />
             <span>E-Mail</span>
@@ -99,7 +99,7 @@ export function ProfileSidebar() {
             onClick={() => void handleCopyEmail()}
             aria-label={copied ? "E-Mail kopiert" : "E-Mail-Adresse kopieren"}
             title={copied ? "Kopiert!" : `${PROFILE.email} kopieren`}
-            className="split-accent-right inline-flex cursor-pointer items-center justify-center rounded-r-full pr-3.5 pl-2.5"
+            className="split-accent-right inline-flex cursor-pointer items-center justify-center rounded-r-full pr-3 pl-2.5"
           >
             {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
           </button>
@@ -109,7 +109,7 @@ export function ProfileSidebar() {
           href={PROFILE.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium whitespace-nowrap"
+          className="btn-tactile inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium whitespace-nowrap"
         >
           <span>GitHub</span>
           <ExternalArrowIcon className="h-3.5 w-3.5 text-primary" />
@@ -120,7 +120,7 @@ export function ProfileSidebar() {
           href={PROFILE.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium whitespace-nowrap"
+          className="btn-tactile inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium whitespace-nowrap"
         >
           <span>LinkedIn</span>
           <ExternalArrowIcon className="h-3.5 w-3.5 text-primary" />

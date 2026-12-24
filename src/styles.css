@@ -318,12 +318,12 @@
   }
 
   .tab-trigger[data-active="true"] {
-    background: color-mix(in oklch, var(--primary) 20%, var(--card));
+    background: color-mix(in srgb, var(--primary) 15%, var(--card));
     color: var(--foreground);
-    border-color: color-mix(in oklch, var(--primary) 34%, var(--border));
+    border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
     box-shadow:
       inset 0 1px 0 var(--edge-highlight),
-      0 2px 8px color-mix(in oklch, var(--shadow-dark) 30%, transparent);
+      0 2px 8px color-mix(in srgb, var(--shadow-dark) 26%, transparent);
   }
 
   .tab-panel {

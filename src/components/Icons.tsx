@@ -162,3 +162,22 @@ export function GithubIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+export function OrbitIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-24 12 12)" />
+      <ellipse cx="12" cy="12" rx="3.8" ry="9" transform="rotate(-24 12 12)" />
+    </svg>
+  );
+}
