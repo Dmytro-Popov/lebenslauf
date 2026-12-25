@@ -13,13 +13,15 @@ export const SKILL_HIGHLIGHT_TERMS: Record<string, readonly string[]> = {
   MongoDB: ["MongoDB"],
   MySQL: ["MySQL"],
   "GenAI / MCP": [
-    "GenAI- & LLM-Integration",
-    "OpenAI / Anthropic / Gemini APIs",
+    "LLM-API-Integration (OpenAI, Anthropic, Google Gemini)",
+    "LLM-API-Integration",
+    "LLM-APIs",
+    "LLM-API",
     "Model Context Protocol (MCP)",
     "OpenAI API",
     "OpenAI",
-    "GenAI",
     "MCP",
+    "Agentic Workflows",
   ],
   WordPress: ["WordPress"],
 };

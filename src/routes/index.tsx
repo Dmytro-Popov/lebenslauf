@@ -1,6 +1,8 @@
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { CareerList } from "@/components/CareerList";
 import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
+import { PrintResume } from "@/components/PrintResume";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
@@ -37,21 +39,21 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Dmytro Popov – Fachinformatiker für Anwendungsentwicklung | Frontend & Full-Stack",
+        title: "Dmytro Popov – Junior Full-Stack- & Webentwickler | Fachinformatiker AE (IHK)",
       },
       {
         name: "description",
         content:
-          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf Frontend- und Full-Stack-Entwicklung (React, TypeScript, Node.js, GenAI). Portfolio, Projekte, Skills und Kontakt.",
+          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf Full-Stack- und Webentwicklung (React, TypeScript, Node.js, Express, LLM-APIs, MCP). Portfolio, Projekte, Skills und Kontakt.",
       },
       {
         property: "og:title",
-        content: "Dmytro Popov – Frontend- & Full-Stack-Entwickler in Hamburg",
+        content: "Dmytro Popov – Junior Full-Stack- & Webentwickler in Hamburg",
       },
       {
         property: "og:description",
         content:
-          "Fachinformatiker für Anwendungsentwicklung (IHK) – JavaScript, TypeScript, React, Node.js, REST-APIs, GenAI & WordPress.",
+          "Fachinformatiker für Anwendungsentwicklung (IHK) – React, TypeScript, Node.js, Express, LLM-APIs, MCP & WordPress.",
       },
       { property: "og:type", content: "profile" },
       { property: "og:locale", content: "de_DE" },
@@ -406,94 +408,18 @@ function Index() {
                   className="tab-panel space-y-5"
                 >
                   {/* Praxiserfahrung */}
-                  <div className="space-y-3">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                      Praxiserfahrung
-                    </h2>
-                    <div className="surface-raised divide-y divide-border rounded-2xl">
-                      {EXPERIENCE.map((item) => (
-                        <article
-                          key={item.role + item.period}
-                          className="grid gap-3 p-5 sm:p-6 md:grid-cols-[150px_1fr] md:gap-5"
-                        >
-                          <div className="flex flex-col items-start gap-1">
-                            <div className="font-mono text-xs tabular-nums text-foreground">
-                              {item.period}
-                            </div>
-                            <div className="text-xs text-muted-foreground">{item.location}</div>
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                              {item.role}
-                            </h3>
-                            <p className="mt-0.5 text-sm font-medium text-primary">
-                              {item.company}
-                            </p>
-                            <ul className="mt-3 max-w-[68ch] space-y-2 text-sm text-muted-foreground">
-                              {item.points.map((point) => (
-                                <li key={point} className="flex gap-2.5">
-                                  <span
-                                    aria-hidden="true"
-                                    className="shrink-0 leading-relaxed text-muted-foreground/55 select-none"
-                                  >
-                                    –
-                                  </span>
-                                  <span className="leading-relaxed">
-                                    <HighlightedText text={point} skill={activeHighlight} />
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
+                  <CareerList
+                    title="Praxiserfahrung"
+                    entries={EXPERIENCE}
+                    highlightSkill={activeHighlight}
+                  />
 
-                  {/* Aus- & Weiterbildung */}
-                  <div className="space-y-3">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                      Aus- &amp; Weiterbildung
-                    </h2>
-                    <div className="surface-raised divide-y divide-border rounded-2xl">
-                      {EDUCATION.map((item) => (
-                        <article
-                          key={item.role + item.period}
-                          className="grid gap-3 p-5 sm:p-6 md:grid-cols-[150px_1fr] md:gap-5"
-                        >
-                          <div className="flex flex-col items-start gap-1">
-                            <div className="font-mono text-xs tabular-nums text-foreground">
-                              {item.period}
-                            </div>
-                            <div className="text-xs text-muted-foreground">{item.location}</div>
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                              {item.role}
-                            </h3>
-                            <p className="mt-0.5 text-sm font-medium text-primary">
-                              {item.company}
-                            </p>
-                            <ul className="mt-3 max-w-[68ch] space-y-2 text-sm text-muted-foreground">
-                              {item.points.map((point) => (
-                                <li key={point} className="flex gap-2.5">
-                                  <span
-                                    aria-hidden="true"
-                                    className="shrink-0 leading-relaxed text-muted-foreground/55 select-none"
-                                  >
-                                    –
-                                  </span>
-                                  <span className="leading-relaxed">
-                                    <HighlightedText text={point} skill={activeHighlight} />
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Ausbildung & Weiterbildung */}
+                  <CareerList
+                    title="Ausbildung & Weiterbildung"
+                    entries={EDUCATION}
+                    highlightSkill={activeHighlight}
+                  />
 
                   {/* Zertifikate */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
@@ -503,19 +429,22 @@ function Index() {
                     <ul className="mt-4 divide-y divide-border">
                       {CERTIFICATES.map((cert) => (
                         <li
-                          key={cert}
-                          className="py-2.5 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0"
+                          key={cert.title}
+                          className="flex items-baseline justify-between gap-4 py-2.5 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0"
                         >
-                          {cert}
+                          <span>{cert.title}</span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                            {cert.date}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Frühere Berufserfahrung & Studium */}
+                  {/* Weiterer Werdegang */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                      Frühere Berufserfahrung &amp; Studium
+                      Weiterer Werdegang
                     </h2>
                     <div className="mt-4 divide-y divide-border">
                       {PREVIOUS_CAREER.map((item) => (
@@ -599,175 +528,7 @@ function Index() {
             </div>
 
             {/* Complete A4 print layout (print only) */}
-            <div className="hidden space-y-4 print:block">
-              <section className="print-avoid-break">
-                <h2 className="text-base font-semibold tracking-tight">Über mich</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{ABOUT_TEXT}</p>
-                <dl className="mt-2.5 grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
-                  {DETAILS.map((detail) => (
-                    <div key={detail.label} className="flex gap-2">
-                      <dt className="text-muted-foreground">{detail.label}:</dt>
-                      <dd className="font-medium text-foreground">{detail.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
-              <section>
-                <h2 className="text-base font-semibold tracking-tight">Praxiserfahrung</h2>
-                <div className="mt-2 divide-y divide-border rounded-xl border border-border px-4">
-                  {EXPERIENCE.map((item) => (
-                    <article
-                      key={item.role + item.period}
-                      className="print-avoid-break grid grid-cols-[125px_1fr] gap-4 py-2.5"
-                    >
-                      <div>
-                        <div className="font-mono text-xs tabular-nums">{item.period}</div>
-                        <div className="text-xs text-muted-foreground">{item.location}</div>
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-semibold">{item.role}</h3>
-                        <p className="text-xs font-medium text-primary">{item.company}</p>
-                        <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
-                          {item.points.map((point) => (
-                            <li key={point}>– {point}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-
-              <section>
-                <h2 className="text-base font-semibold tracking-tight">Aus- &amp; Weiterbildung</h2>
-                <div className="mt-2 divide-y divide-border rounded-xl border border-border px-4">
-                  {EDUCATION.map((item) => (
-                    <article
-                      key={item.role + item.period}
-                      className="print-avoid-break grid grid-cols-[125px_1fr] gap-4 py-2.5"
-                    >
-                      <div>
-                        <div className="font-mono text-xs tabular-nums">{item.period}</div>
-                        <div className="text-xs text-muted-foreground">{item.location}</div>
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-semibold">{item.role}</h3>
-                        <p className="text-xs font-medium text-primary">{item.company}</p>
-                        <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-                          {item.points.map((point) => (
-                            <li key={point}>– {point}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-
-              <section>
-                <h2 className="text-base font-semibold tracking-tight">Projekte</h2>
-                <div className="mt-2 space-y-2.5">
-                  {FEATURED_PROJECTS.map((project) => (
-                    <article
-                      key={project.id}
-                      className="print-avoid-break rounded-xl border border-border p-3"
-                    >
-                      <h3 className="text-sm font-semibold">
-                        {project.title}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          · {project.meta}
-                        </span>
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        {project.description}
-                      </p>
-                      <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-                        {project.underTheHood.points.map((point) => (
-                          <li key={point}>– {point}</li>
-                        ))}
-                      </ul>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {project.tags.join(" · ")}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
-                        {project.href && <a href={project.href}>Live</a>}
-                        <a href={project.repoHref}>GitHub</a>
-                      </div>
-                    </article>
-                  ))}
-                  {MORE_PROJECTS.map((project) => (
-                    <article
-                      key={project.id}
-                      className="print-avoid-break rounded-xl border border-border p-3"
-                    >
-                      <h3 className="text-sm font-semibold">
-                        {project.title}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          · {project.meta}
-                        </span>
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        {project.description}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {project.tags.join(" · ")}
-                      </p>
-                      {project.href && (
-                        <div className="mt-1 text-xs">
-                          <a href={project.href}>GitHub</a>
-                        </div>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-
-              <section className="print-avoid-break">
-                <h2 className="text-base font-semibold tracking-tight">Skills &amp; Sprachen</h2>
-                <div className="mt-1.5 grid grid-cols-2 gap-2.5 text-xs">
-                  {Object.entries(SKILLS).map(([group, items]) => (
-                    <div key={group}>
-                      <h3 className="font-semibold text-foreground">{group}</h3>
-                      <p className="mt-0.5 text-muted-foreground">{items.join(", ")}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-2.5 text-xs">
-                  <span className="font-semibold text-foreground">Sprachen: </span>
-                  <span className="text-muted-foreground">
-                    {LANGUAGES.map((l) =>
-                      l.note ? `${l.name} (${l.level}, ${l.note})` : `${l.name} (${l.level})`,
-                    ).join(" · ")}
-                  </span>
-                </div>
-              </section>
-
-              <section className="print-avoid-break">
-                <h2 className="text-base font-semibold tracking-tight">Zertifikate</h2>
-                <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
-                  {CERTIFICATES.map((cert) => (
-                    <li key={cert}>– {cert}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="print-avoid-break">
-                <h2 className="text-base font-semibold tracking-tight">
-                  Frühere Berufserfahrung &amp; Studium
-                </h2>
-                <div className="mt-1.5 space-y-1.5 text-xs">
-                  {PREVIOUS_CAREER.map((item) => (
-                    <div key={item.title + item.period}>
-                      <span className="font-mono text-muted-foreground">{item.period}</span> —{" "}
-                      <span className="font-semibold">{item.title}</span>,{" "}
-                      <span className="text-muted-foreground">{item.place}</span>
-                      {item.note && <p className="text-muted-foreground">{item.note}</p>}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+            <PrintResume />
           </main>
         </div>
       </div>

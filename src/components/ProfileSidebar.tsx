@@ -52,6 +52,7 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
           {PROFILE.name}
         </h1>
         <p className="mt-1.5 text-sm font-medium text-primary">{PROFILE.tagline}</p>
+        <p className="mt-0.5 text-xs font-medium text-foreground/80">{PROFILE.qualification}</p>
         <p className="mt-1 text-xs text-muted-foreground">{PROFILE.location}</p>
       </div>
 
