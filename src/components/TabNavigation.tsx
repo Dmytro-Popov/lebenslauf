@@ -11,6 +11,8 @@ const TAB_ICONS: Record<TabId, ComponentType<{ className?: string; weight?: Icon
   skills: CodeIcon,
 };
 
+const MOBILE_TABS = TABS.filter((item) => item.id !== "start");
+
 interface TabNavigationProps {
   activeTab: TabId;
   onSelectTab: (next: TabId) => void;
@@ -33,6 +35,8 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
     skills: null,
   });
 
+  const mobileActiveTab: Exclude<TabId, "start"> = activeTab === "start" ? "ueber" : activeTab;
+
   const handleSelectMobile = (next: TabId) => {
     onSelectTab(next);
     window.requestAnimationFrame(() => {
@@ -51,22 +55,23 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
     currentIndex: number,
     mode: "desktop" | "mobile",
   ) => {
+    const list = mode === "mobile" ? MOBILE_TABS : TABS;
     let targetIndex = -1;
 
     if (event.key === "ArrowRight") {
-      targetIndex = (currentIndex + 1) % TABS.length;
+      targetIndex = (currentIndex + 1) % list.length;
     } else if (event.key === "ArrowLeft") {
-      targetIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+      targetIndex = (currentIndex - 1 + list.length) % list.length;
     } else if (event.key === "Home") {
       targetIndex = 0;
     } else if (event.key === "End") {
-      targetIndex = TABS.length - 1;
+      targetIndex = list.length - 1;
     } else {
       return;
     }
 
     event.preventDefault();
-    const targetTab = TABS[targetIndex];
+    const targetTab = list[targetIndex];
     if (mode === "mobile") {
       handleSelectMobile(targetTab.id);
       mobileRefs.current[targetTab.id]?.focus();
@@ -117,16 +122,15 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
 
       <nav
         aria-label="Bereiche"
-        data-intro-chrome="true"
-        className="no-print intro-dock pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+        className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <div
           role="tablist"
           aria-label="Bereiche"
-          className="mobile-dock pointer-events-auto mx-auto grid max-w-[460px] grid-cols-5 gap-1 rounded-2xl p-1.5"
+          className="mobile-dock pointer-events-auto mx-auto grid max-w-[460px] grid-cols-4 gap-1 rounded-2xl p-1.5"
         >
-          {TABS.map((item, idx) => {
-            const isActive = activeTab === item.id;
+          {MOBILE_TABS.map((item, idx) => {
+            const isActive = mobileActiveTab === item.id;
             const Icon = TAB_ICONS[item.id];
             return (
               <button

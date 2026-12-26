@@ -8,7 +8,7 @@ export interface TabDefinition {
 
 export const TABS: readonly TabDefinition[] = [
   { id: "start", label: "Start", mobileLabel: "Start" },
-  { id: "ueber", label: "Über mich", mobileLabel: "Über" },
+  { id: "ueber", label: "Über mich", mobileLabel: "Über mich" },
   { id: "projekte", label: "Projekte", mobileLabel: "Projekte" },
   { id: "werdegang", label: "Werdegang", mobileLabel: "Werdegang" },
   { id: "skills", label: "Skills", mobileLabel: "Skills" },

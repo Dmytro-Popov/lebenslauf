@@ -585,11 +585,9 @@
 
   html[data-intro="pending"] .intro-sidebar,
   html[data-intro="pending"] .intro-tabbar,
-  html[data-intro="pending"] .intro-dock,
   html[data-intro="pending"] .intro-readout,
   html[data-intro="assembling"] .intro-sidebar,
   html[data-intro="assembling"] .intro-tabbar,
-  html[data-intro="assembling"] .intro-dock,
   html[data-intro="assembling"] .intro-readout {
     opacity: 0;
     pointer-events: none;
@@ -612,11 +610,6 @@
     transform: translate3d(0, -12px, 0);
   }
 
-  html[data-intro="pending"] .intro-dock,
-  html[data-intro="assembling"] .intro-dock {
-    transform: translate3d(0, 16px, 0);
-  }
-
   html[data-intro="pending"] .intro-readout,
   html[data-intro="assembling"] .intro-readout {
     transform: translate3d(0, 8px, 0);
@@ -630,8 +623,7 @@
       transform 1250ms var(--ease-out) 0ms;
   }
 
-  html[data-intro="moving"] .intro-tabbar,
-  html[data-intro="moving"] .intro-dock {
+  html[data-intro="moving"] .intro-tabbar {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
@@ -649,7 +641,6 @@
 
   html[data-intro="skipping"] .intro-sidebar,
   html[data-intro="skipping"] .intro-tabbar,
-  html[data-intro="skipping"] .intro-dock,
   html[data-intro="skipping"] .intro-readout {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -780,7 +771,6 @@
 
   .intro-sidebar,
   .intro-tabbar,
-  .intro-dock,
   .intro-readout,
   .intro-sphere-stage {
     opacity: 1 !important;
@@ -896,7 +886,6 @@
 
   .intro-sidebar,
   .intro-tabbar,
-  .intro-dock,
   .intro-readout {
     opacity: 1 !important;
     transform: none !important;

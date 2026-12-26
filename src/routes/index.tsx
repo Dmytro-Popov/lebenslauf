@@ -62,11 +62,62 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function AboutContent() {
+  return (
+    <>
+      <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
+        <article className="surface-raised rounded-2xl p-6 sm:p-7">
+          <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
+            Über mich
+          </h2>
+          <p className="mt-3.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+            {ABOUT_TEXT}
+          </p>
+        </article>
+
+        <aside className="surface-raised rounded-2xl p-6 sm:p-7">
+          <h2 className="text-balance text-lg font-semibold tracking-tight">Eckdaten</h2>
+          <dl className="mt-4 divide-y divide-border">
+            {DETAILS.map((detail) => (
+              <div
+                key={detail.label}
+                className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
+              >
+                <dt className="text-xs text-muted-foreground sm:text-sm">{detail.label}</dt>
+                <dd className="text-right text-xs font-medium text-foreground sm:text-sm">
+                  {detail.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+      </div>
+
+      <article className="surface-raised rounded-2xl p-6 sm:p-7">
+        <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
+          Schwerpunkte &amp; Arbeitsweise
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {WORKFLOW_ITEMS.map((item) => (
+            <div key={item.title} className="tag-chip rounded-xl p-4">
+              <h3 className="text-sm font-semibold tracking-tight text-foreground">{item.title}</h3>
+              <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </article>
+    </>
+  );
+}
+
 function Index() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
 
   const activeTab: TabId = tab ?? "start";
+  const [isDesktop, setIsDesktop] = useState(false);
   const [highlightedSkill, setHighlightedSkill] = useState<{
     skill: string;
     nonce: number;
@@ -74,7 +125,16 @@ function Index() {
   const activeHighlight = highlightedSkill?.skill ?? null;
 
   useEffect(() => {
-    if (activeTab !== "start" && document.documentElement.dataset.intro) {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const isDesktopViewport = window.matchMedia("(min-width: 1024px)").matches;
+    if ((activeTab !== "start" || !isDesktopViewport) && document.documentElement.dataset.intro) {
       delete document.documentElement.dataset.intro;
     }
   }, [activeTab]);
@@ -135,15 +195,26 @@ function Index() {
 
             <div className="print:hidden">
               {activeTab === "start" && (
-                <section
-                  key="start"
-                  id="panel-start"
-                  role="tabpanel"
-                  aria-labelledby="tab-start"
-                  className="tab-panel flex flex-col items-center pt-1 sm:pt-2"
-                >
-                  <SkillSphere variant="stage" onNavigateTab={setTab} />
-                </section>
+                <>
+                  <section
+                    key="start"
+                    id="panel-start"
+                    role="tabpanel"
+                    aria-labelledby="tab-start"
+                    className="tab-panel hidden flex-col items-center pt-1 sm:pt-2 lg:flex"
+                  >
+                    {isDesktop && <SkillSphere variant="stage" onNavigateTab={setTab} />}
+                  </section>
+                  <section
+                    key="ueber-mobile"
+                    id="panel-ueber"
+                    role="tabpanel"
+                    aria-labelledby="mobile-tab-ueber"
+                    className="tab-panel space-y-5 lg:hidden"
+                  >
+                    <AboutContent />
+                  </section>
+                </>
               )}
 
               {activeTab === "ueber" && (
@@ -154,55 +225,7 @@ function Index() {
                   aria-labelledby="tab-ueber"
                   className="tab-panel space-y-5"
                 >
-                  <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
-                    <article className="surface-raised rounded-2xl p-6 sm:p-7">
-                      <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
-                        Über mich
-                      </h2>
-                      <p className="mt-3.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
-                        {ABOUT_TEXT}
-                      </p>
-                    </article>
-
-                    <aside className="surface-raised rounded-2xl p-6 sm:p-7">
-                      <h2 className="text-balance text-lg font-semibold tracking-tight">
-                        Eckdaten
-                      </h2>
-                      <dl className="mt-4 divide-y divide-border">
-                        {DETAILS.map((detail) => (
-                          <div
-                            key={detail.label}
-                            className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
-                          >
-                            <dt className="text-xs text-muted-foreground sm:text-sm">
-                              {detail.label}
-                            </dt>
-                            <dd className="text-right text-xs font-medium text-foreground sm:text-sm">
-                              {detail.value}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </aside>
-                  </div>
-
-                  <article className="surface-raised rounded-2xl p-6 sm:p-7">
-                    <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
-                      Schwerpunkte &amp; Arbeitsweise
-                    </h2>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                      {WORKFLOW_ITEMS.map((item) => (
-                        <div key={item.title} className="tag-chip rounded-xl p-4">
-                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
-                            {item.title}
-                          </h3>
-                          <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                            {item.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
+                  <AboutContent />
                 </section>
               )}
 
