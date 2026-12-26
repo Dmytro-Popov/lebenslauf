@@ -77,6 +77,7 @@ export interface ProjectRepoLink {
 export interface FeaturedProject {
   id: string;
   title: string;
+  printTitle?: string;
   meta: string;
   role?: string;
   description: string;
@@ -94,6 +95,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     id: "dkompass",
     title: "DKompass",
+    printTitle: "DKompass – KI-gestützte Web-App für deutsche Bürokratie",
     meta: "Teamprojekt (3 Personen) · 12/2026",
     role: "Frontend & Backend-Integration",
     description:
