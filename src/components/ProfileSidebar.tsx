@@ -40,10 +40,10 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
   return (
     <aside
       data-intro-chrome="true"
-      className={`surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-4 ${className}`}
+      className={`no-print surface-raised rounded-3xl p-6 lg:sticky lg:top-8 ${className}`}
     >
-      {/* Identity header with portrait (avatar hidden in print) */}
-      <div className="flex items-center gap-3.5 sm:gap-4 print:block">
+      {/* Identity header with portrait */}
+      <div className="flex items-center gap-3.5 sm:gap-4">
         <button
           ref={avatarButtonRef}
           type="button"
@@ -71,17 +71,15 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </div>
       </div>
 
-      <p className="mt-3 text-xs font-medium text-foreground/85 print:mt-1">
-        {PROFILE.qualification}
-      </p>
+      <p className="mt-3 text-xs font-medium text-foreground/85">{PROFILE.qualification}</p>
 
-      {/* Short bio (screen only — About section covers it in print) */}
-      <p className="no-print mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+      {/* Short bio */}
+      <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
         {PROFILE.bio}
       </p>
 
-      {/* Core focus tags (screen only) */}
-      <ul className="no-print mt-4 flex flex-wrap gap-1.5" aria-label="Schwerpunkte">
+      {/* Core focus tags */}
+      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Schwerpunkte">
         {PROFILE.highlights.map((item) => (
           <li
             key={item}
@@ -93,11 +91,8 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
       </ul>
 
       {/* Availability status row */}
-      <div className="status-card mt-5 flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground print:mt-3">
-        <span
-          aria-hidden="true"
-          className="status-dot mt-1.5 h-2 w-2 shrink-0 rounded-full print:hidden"
-        />
+      <div className="status-card mt-5 flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+        <span aria-hidden="true" className="status-dot mt-1.5 h-2 w-2 shrink-0 rounded-full" />
         <p>
           <span className="font-medium text-status-available">{PROFILE.status}</span>
           <br />
@@ -106,19 +101,10 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
       </div>
 
       {/* Visible email for direct inspection/selection */}
-      <p className="no-print mt-4 font-mono text-xs text-muted-foreground select-all">
-        {PROFILE.email}
-      </p>
-
-      {/* Print-only clickable contact links */}
-      <div className="hidden print:mt-3 print:flex print:flex-wrap print:gap-x-5 print:gap-y-1 print:text-xs print:text-muted-foreground">
-        <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
-        <a href={PROFILE.githubUrl}>github.com/Dmytro-Popov</a>
-        <a href={PROFILE.linkedinUrl}>linkedin.com/in/dmytro-popov-dev</a>
-      </div>
+      <p className="mt-4 font-mono text-xs text-muted-foreground select-all">{PROFILE.email}</p>
 
       {/* Contact actions */}
-      <div className="no-print mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         {/* Split Email + Copy pill */}
         <div className="split-accent-group inline-flex min-h-11 shrink-0 items-stretch rounded-full">
           <a
