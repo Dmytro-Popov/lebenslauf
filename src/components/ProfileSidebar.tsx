@@ -42,7 +42,6 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
       data-intro-chrome="true"
       className={`no-print surface-raised rounded-3xl p-6 lg:sticky lg:top-8 ${className}`}
     >
-      {/* Identity header with portrait */}
       <div className="flex items-center gap-3.5 sm:gap-4">
         <button
           ref={avatarButtonRef}
@@ -73,12 +72,10 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
 
       <p className="mt-3 text-xs font-medium text-foreground/85">{PROFILE.qualification}</p>
 
-      {/* Short bio */}
       <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
         {PROFILE.bio}
       </p>
 
-      {/* Core focus tags */}
       <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Schwerpunkte">
         {PROFILE.highlights.map((item) => (
           <li
@@ -90,7 +87,6 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         ))}
       </ul>
 
-      {/* Availability status row */}
       <div className="status-card mt-5 flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
         <span aria-hidden="true" className="status-dot mt-1.5 h-2 w-2 shrink-0 rounded-full" />
         <p>
@@ -100,12 +96,9 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </p>
       </div>
 
-      {/* Visible email for direct inspection/selection */}
       <p className="mt-4 font-mono text-xs text-muted-foreground select-all">{PROFILE.email}</p>
 
-      {/* Contact actions */}
       <div className="mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
-        {/* Split Email + Copy pill */}
         <div className="split-accent-group inline-flex min-h-11 shrink-0 items-stretch rounded-full">
           <a
             href={`mailto:${PROFILE.email}`}
@@ -152,7 +145,6 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </span>
       </div>
 
-      {/* Footer utility row: PDF print */}
       <div className="no-print mt-6 border-t border-border pt-4">
         <button
           type="button"

@@ -72,7 +72,6 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
           </div>
         </div>
 
-        {/* Always-visible preview screenshot + description */}
         <div className="mt-4 grid gap-4 sm:grid-cols-[200px_1fr] sm:items-start md:grid-cols-[220px_1fr]">
           <a
             href={primaryHref}
@@ -113,7 +112,6 @@ export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps
         </div>
       </div>
 
-      {/* Expandable technical details bar */}
       <div className="no-print border-t border-border">
         <button
           type="button"

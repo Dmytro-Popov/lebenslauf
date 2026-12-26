@@ -1,7 +1,3 @@
-/**
- * AnimationLoop — тонкая обёртка над requestAnimationFrame.
- * Ответственность: старт/стоп и передача delta-времени.
- */
 export class AnimationLoop {
   private frame = 0;
   private last = 0;
@@ -15,7 +11,7 @@ export class AnimationLoop {
     this.last = performance.now();
     const tick = (now: number) => {
       if (!this.running) return;
-      const delta = Math.min((now - this.last) / 16.6667, 3); // в «кадрах» 60 FPS
+      const delta = Math.min((now - this.last) / 16.6667, 3);
       this.last = now;
       this.onFrame(delta);
       this.frame = requestAnimationFrame(tick);

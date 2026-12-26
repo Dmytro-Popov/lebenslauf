@@ -53,7 +53,6 @@ export function PrintResume() {
 
   return (
     <div className="print-resume hidden text-[9.5pt] leading-[1.42] text-[#1f2937] print:block">
-      {/* Page 1: Header */}
       <header className="mb-5">
         <h1 className="text-[22pt] leading-[1.15] font-bold tracking-tight text-[#111827]">
           {PROFILE.name}
@@ -81,13 +80,11 @@ export function PrintResume() {
         </div>
       </header>
 
-      {/* Kurzprofil */}
       <section className="print-avoid-break mb-4">
         <h2 className="print-section-title">Kurzprofil</h2>
         <p>{ABOUT_TEXT}</p>
       </section>
 
-      {/* Technische Kenntnisse */}
       <section className="print-avoid-break mb-4">
         <h2 className="print-section-title">Technische Kenntnisse</h2>
         <div className="grid grid-cols-[145px_1fr] gap-x-4 gap-y-1.5">
@@ -100,10 +97,8 @@ export function PrintResume() {
         </div>
       </section>
 
-      {/* Praxiserfahrung */}
       <PrintCareerSection title="Praxiserfahrung" entries={EXPERIENCE} className="mb-4" />
 
-      {/* Ausgewählte Projekte (DKompass only for clean 2-page PDF) */}
       <section className="print-avoid-break">
         <h2 className="print-section-title">Ausgewählte Projekte</h2>
         <article>
@@ -155,14 +150,12 @@ export function PrintResume() {
         </article>
       </section>
 
-      {/* Page 2: Ausbildung & Weiterbildung */}
       <PrintCareerSection
         title="Ausbildung & Weiterbildung"
         entries={EDUCATION}
         className="print-page-break mb-5"
       />
 
-      {/* Zertifikate */}
       <section className="print-avoid-break mb-5">
         <h2 className="print-section-title">Zertifikate</h2>
         <ul className="space-y-1.5">
@@ -175,13 +168,11 @@ export function PrintResume() {
         </ul>
       </section>
 
-      {/* Sprachen */}
       <section className="print-avoid-break mb-5">
         <h2 className="print-section-title">Sprachen</h2>
         <p>{LANGUAGES.map((lang) => `${lang.name} (${lang.level})`).join(", ")}</p>
       </section>
 
-      {/* Weiterer Werdegang */}
       <section className="print-avoid-break">
         <h2 className="print-section-title">Weiterer Werdegang</h2>
         <div className="space-y-3.5">

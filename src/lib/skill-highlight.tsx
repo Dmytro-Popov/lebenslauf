@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 
-/** Maps sphere skill names to exact text / chip terms to highlight on destination tabs. */
 export const SKILL_HIGHLIGHT_TERMS: Record<string, readonly string[]> = {
   HTML5: ["HTML5"],
   CSS3: ["CSS3"],

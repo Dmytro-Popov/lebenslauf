@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
 
-/**
- * Tactile dark/light theme switch.
- * Visual state is driven by `.dark` on `<html>` in CSS so SSR and light-mode
- * reloads never cause a visible knob jump; React state keeps `aria-checked` accurate.
- */
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(true);
 
@@ -18,9 +13,7 @@ export function ThemeToggle() {
     setIsDark(next);
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {
-      // Ignore storage errors in restricted contexts.
-    }
+    } catch {}
   };
 
   return (
@@ -33,7 +26,6 @@ export function ThemeToggle() {
       onClick={toggle}
       className="theme-switch theme-track relative flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-1 before:absolute before:-inset-2 before:content-['']"
     >
-      {/* Subtle track icons */}
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -60,7 +52,6 @@ export function ThemeToggle() {
         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
       </svg>
 
-      {/* Tactile circular knob positioned purely by CSS `.dark` selector */}
       <span className="theme-knob relative z-10 flex h-5 w-5 items-center justify-center rounded-full">
         <svg
           aria-hidden="true"

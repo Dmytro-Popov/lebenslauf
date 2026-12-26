@@ -1,16 +1,9 @@
-/**
- * MouseController — нормализованные координаты указателя, параллакс и drag-to-rotate.
- * Ответственность: только ввод, никакой отрисовки.
- */
 import * as THREE from "three";
 import { lerp } from "./Utils";
 
 export class MouseController {
-  /** Нормализованные координаты (-1..1) для raycaster. */
   readonly pointer = new THREE.Vector2(0, 0);
-  /** Сглаженное значение для наклона сферы. */
   readonly smooth = new THREE.Vector2(0, 0);
-  /** Накопленный drag-дельта (в радианах) за текущий кадр. */
   readonly dragDelta = new THREE.Vector2(0, 0);
   private target = new THREE.Vector2(0, 0);
   private active = false;
@@ -54,7 +47,6 @@ export class MouseController {
     this.dragTotal = 0;
     this.suppressClick = false;
 
-    // On touch devices, avoid capturing immediately so vertical swipes scroll the page.
     if (event.pointerType === "touch") {
       this.touchDragDecided = "pending";
       this.dragging = false;
@@ -65,9 +57,7 @@ export class MouseController {
     this.dragging = true;
     try {
       this.element.setPointerCapture(event.pointerId);
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
   private handleUp = (event: PointerEvent): void => {
@@ -79,9 +69,7 @@ export class MouseController {
       if (this.element.hasPointerCapture(event.pointerId)) {
         this.element.releasePointerCapture(event.pointerId);
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
   private handleMove = (event: PointerEvent): void => {
@@ -99,9 +87,7 @@ export class MouseController {
           this.dragging = true;
           try {
             this.element.setPointerCapture(event.pointerId);
-          } catch {
-            // ignore
-          }
+          } catch {}
         } else {
           this.touchDragDecided = "vertical";
           this.suppressClick = true;
@@ -129,7 +115,6 @@ export class MouseController {
       this.dragTotal += Math.abs(dx) + Math.abs(dy);
       if (this.dragTotal > 8) this.suppressClick = true;
 
-      // Полный проход по ширине/высоте контейнера = 180° вращения сферы.
       this.dragDelta.x += (dx / width) * Math.PI;
       this.dragDelta.y += (dy / height) * Math.PI;
     }
@@ -138,7 +123,7 @@ export class MouseController {
   private handleLeave = (): void => {
     if (this.dragging) return;
     this.target.set(0, 0);
-    this.pointer.set(10, 10); // уводим луч за пределы сцены
+    this.pointer.set(10, 10);
     this.active = false;
   };
 
@@ -154,7 +139,6 @@ export class MouseController {
     return this.dragging;
   }
 
-  /** Плавная интерполяция — без резких движений. */
   update(): void {
     this.smooth.set(
       lerp(this.smooth.x, this.target.x, 0.045),

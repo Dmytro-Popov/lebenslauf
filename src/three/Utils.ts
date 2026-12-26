@@ -1,10 +1,5 @@
-/**
- * Utils — чистые вспомогательные функции (без побочных эффектов и зависимостей
- * от сцены). Единственная ответственность: математика и работа с цветом.
- */
 import * as THREE from "three";
 
-/** Линейная интерполяция. */
 export function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * t;
 }
@@ -13,16 +8,12 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/**
- * Fibonacci Sphere — равномерное распределение точек по поверхности сферы
- * без скоплений у полюсов.
- */
 export function fibonacciSphere(count: number, radius: number): THREE.Vector3[] {
   const points: THREE.Vector3[] = [];
-  const golden = Math.PI * (3 - Math.sqrt(5)); // золотой угол
+  const golden = Math.PI * (3 - Math.sqrt(5));
 
   for (let i = 0; i < count; i++) {
-    const y = 1 - (i / Math.max(1, count - 1)) * 2; // от 1 до -1
+    const y = 1 - (i / Math.max(1, count - 1)) * 2;
     const ringRadius = Math.sqrt(Math.max(0, 1 - y * y));
     const theta = golden * i;
     points.push(
@@ -36,10 +27,6 @@ export function fibonacciSphere(count: number, radius: number): THREE.Vector3[] 
   return points;
 }
 
-/**
- * Приводит любое валидное CSS-значение цвета (включая oklch из дизайн-системы)
- * к hex-строке, понятной Three.js. Использует canvas как разрешатель цвета.
- */
 export function resolveCssColor(value: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
   const input = value.trim();
@@ -60,7 +47,6 @@ export function resolveCssColor(value: string, fallback: string): string {
   }
 }
 
-/** Читает CSS-переменную темы и превращает её в hex. */
 export function themeColor(variable: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(variable);

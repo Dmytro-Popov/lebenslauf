@@ -1,11 +1,6 @@
-/**
- * ParticleSphere — облако точек на поверхности сферы.
- * Ответственность: только геометрия и материал точек (1 draw call).
- */
 import * as THREE from "three";
 import { fibonacciSphere } from "./Utils";
 
-/** Круглый мягкий спрайт для точки — создаётся один раз. */
 function createDotTexture(): THREE.Texture {
   const size = 64;
   const canvas = document.createElement("canvas");
@@ -25,7 +20,6 @@ function createDotTexture(): THREE.Texture {
   return texture;
 }
 
-/** Детерминированный псевдослучайный генератор [0, 1). */
 function hash01(seed: number): number {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453123;
   return x - Math.floor(x);
@@ -117,10 +111,6 @@ export class ParticleSphere {
     this.object = new THREE.Points(geometry, material);
   }
 
-  /**
-   * Сборка частиц из 3D-облака в форму сферы за ~580 мс.
-   * Возвращает true, когда сборка полностью завершена.
-   */
   updateAssembly(elapsedMs: number): boolean {
     if (!this.introActive || !this.introStart || !this.introDelay || !this.introSwirl) {
       return true;
@@ -164,7 +154,6 @@ export class ParticleSphere {
     return false;
   }
 
-  /** Мгновенно завершает интро-сборку, фиксируя точки на поверхности сферы. */
   finishIntro(): void {
     const base = this.positions;
     for (let i = 0; i < base.length; i++) {
@@ -180,10 +169,6 @@ export class ParticleSphere {
     this.settled = true;
   }
 
-  /**
-   * Мягкое «расступание» точек от луча курсора.
-   * ray передаётся в локальных координатах группы; null — возврат на место.
-   */
   update(ray: THREE.Ray | null, options = { radius: 0.55, strength: 0.35 }): void {
     if (ray !== null) {
       this.settled = false;
@@ -239,7 +224,6 @@ export class ParticleSphere {
     this.attribute.needsUpdate = true;
   }
 
-  /** Обновляет базовый и акцентный цвета точек при смене темы (~10% акцентных). */
   setColors(color: string, accentColor: string): void {
     this.baseColorObj.set(color);
     this.accentColorObj.set(accentColor);

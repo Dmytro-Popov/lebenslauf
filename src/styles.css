@@ -5,16 +5,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Tactile dark/light hardware Bento design system.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root (light ceramic) and .dark (charcoal-slate) blocks define the
- * actual color values using oklch. All colors MUST use oklch format.
- */
-
 @theme inline {
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
@@ -576,7 +566,6 @@
     display: none;
   }
 
-  /* Minimalist intro choreography (sphere-first FLIP entrance) */
   html[data-intro] #panel-start.tab-panel {
     opacity: 1;
     transform: none;
@@ -662,7 +651,6 @@
       transform 240ms var(--ease-out);
   }
 
-  /* Transient skill highlight after navigating from the 3D sphere */
   @keyframes skill-mark-flash {
     0%,
     100% {

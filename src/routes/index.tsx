@@ -148,7 +148,6 @@ function Index() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      {/* Skip link for keyboard users */}
       <a
         href="#main-content"
         className="btn-accent sr-only rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
@@ -158,12 +157,9 @@ function Index() {
 
       <div className="mx-auto w-[94%] max-w-[1360px] px-2 py-6 sm:px-4 sm:py-8 lg:py-10 print:w-full print:max-w-full print:px-0 print:py-0">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-12 print:block">
-          {/* Left sticky profile sidebar */}
           <ProfileSidebar className="intro-sidebar" />
 
-          {/* Right tabbed content column */}
           <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
-            {/* Pill tab navigation (screen only) */}
             <div
               data-intro-chrome="true"
               className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static"
@@ -235,7 +231,6 @@ function Index() {
               </div>
             </div>
 
-            {/* Active interactive panel (screen only) */}
             <div className="print:hidden">
               {activeTab === "start" && (
                 <section
@@ -257,7 +252,6 @@ function Index() {
                   aria-labelledby="tab-ueber"
                   className="tab-panel space-y-5"
                 >
-                  {/* Über mich & Eckdaten */}
                   <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
                     <article className="surface-raised rounded-2xl p-6 sm:p-7">
                       <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
@@ -290,7 +284,6 @@ function Index() {
                     </aside>
                   </div>
 
-                  {/* Schwerpunkte & Arbeitsweise */}
                   <article className="surface-raised rounded-2xl p-6 sm:p-7">
                     <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
                       Schwerpunkte &amp; Arbeitsweise
@@ -407,21 +400,18 @@ function Index() {
                   aria-labelledby="tab-werdegang"
                   className="tab-panel space-y-5"
                 >
-                  {/* Praxiserfahrung */}
                   <CareerList
                     title="Praxiserfahrung"
                     entries={EXPERIENCE}
                     highlightSkill={activeHighlight}
                   />
 
-                  {/* Ausbildung & Weiterbildung */}
                   <CareerList
                     title="Ausbildung & Weiterbildung"
                     entries={EDUCATION}
                     highlightSkill={activeHighlight}
                   />
 
-                  {/* Zertifikate */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Zertifikate
@@ -441,7 +431,6 @@ function Index() {
                     </ul>
                   </div>
 
-                  {/* Weiterer Werdegang */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Weiterer Werdegang
@@ -502,7 +491,6 @@ function Index() {
                     ))}
                   </div>
 
-                  {/* Sprachen */}
                   <div className="surface-raised rounded-2xl p-5 sm:p-6">
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Sprachen
@@ -527,7 +515,6 @@ function Index() {
               )}
             </div>
 
-            {/* Complete A4 print layout (print only) */}
             <PrintResume />
           </main>
         </div>

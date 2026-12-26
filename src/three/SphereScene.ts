@@ -1,7 +1,3 @@
-/**
- * SphereScene — оркестратор: собирает камеру, точки, линии, слова и ввод.
- * Каждый подкомпонент отвечает только за себя (SRP), сцена их связывает.
- */
 import * as THREE from "three";
 import { AnimationLoop } from "./AnimationLoop";
 import { CameraController } from "./CameraController";
@@ -145,7 +141,6 @@ export class SphereScene {
     }
   };
 
-  /** Мгновенно завершает интро-сборку и проявление подписей. */
   skipIntro(): void {
     this.introActive = false;
     this.particles.finishIntro();
@@ -166,7 +161,6 @@ export class SphereScene {
     this.cameraController.resize(width, height);
   }
 
-  /** Поворот вокруг оси в мировых координатах (экранных), а не локальных. */
   private rotateWorld(axis: THREE.Vector3, angle: number): void {
     if (!angle) return;
     this.tmpQuat.setFromAxisAngle(axis, angle);
@@ -218,20 +212,15 @@ export class SphereScene {
 
     const dragging = this.mouse.isDragging;
 
-    // Вращаем кватернионами в мировых осях экрана — иначе при перевороте
-    // сферы (rotation.x > 90°) горизонтальное вращение инвертируется.
     if (dragging) {
       this.rotateWorld(this.axisY, this.mouse.dragDelta.x);
       this.rotateWorld(this.axisX, this.mouse.dragDelta.y);
       this.mouse.dragDelta.set(0, 0);
     } else if (!this.prefersReducedMotion) {
-      // Медленное «дорогое» вращение.
       this.rotateWorld(this.axisY, 0.0012 * delta);
       this.rotateWorld(this.axisX, 0.00012 * delta);
     }
 
-    // Мягкий параллакс: сфера лишь слегка наклоняется за курсором.
-    // Во время drag и при prefers-reduced-motion параллакс отключаем.
     const disableTilt = dragging || this.prefersReducedMotion;
     const targetTiltX = disableTilt ? 0 : -this.mouse.smooth.y * 0.22;
     const targetTiltY = disableTilt ? 0 : this.mouse.smooth.x * 0.22;
@@ -245,10 +234,8 @@ export class SphereScene {
       : (this.skills.clearPointer(), false);
     this.renderer.domElement.style.cursor = dragging ? "grabbing" : hovering ? "pointer" : "grab";
 
-    // Обновляем мировую матрицу перед расчётом луча и глубины (depth-fade) слов.
     this.group.updateWorldMatrix(true, false);
 
-    // Точки расступаются от луча курсора (луч переводим в локальные координаты группы).
     if (this.mouse.isActive) {
       this.raycaster.setFromCamera(this.mouse.pointer, this.cameraController.camera);
       this.localRay

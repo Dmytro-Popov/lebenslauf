@@ -373,7 +373,6 @@ export function SkillSphere({
               className={`intro-sphere-stage ${sizeClass}`}
             />
           </div>
-          {/* Keyboard & screen-reader accessible mirror of the interactive WebGL skills */}
           <div
             role="group"
             aria-label="Technologien auswählen"
@@ -404,7 +403,6 @@ export function SkillSphere({
         </>
       )}
 
-      {/* Interactive proof readout */}
       <div
         className={`intro-readout inline-flex min-h-7 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 text-center text-xs text-muted-foreground ${
           variant === "compact" ? "mt-1" : "-mt-2"

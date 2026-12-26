@@ -1,6 +1,3 @@
-/**
- * CameraController — камера и её подстройка под размер контейнера.
- */
 import * as THREE from "three";
 
 export class CameraController {
@@ -15,8 +12,6 @@ export class CameraController {
   resize(width: number, height: number): void {
     const aspect = width / Math.max(1, height);
     this.camera.aspect = aspect;
-    // Запас по вертикали и горизонтали, чтобы длинные подписи навыков
-    // не обрезались у краёв canvas даже при hover и параллаксе.
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
     const minZForHeight = 2.42 / tanHalfFov;
     const minZForWidth = 3.08 / (tanHalfFov * Math.max(aspect, 0.5));
