@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { CareerEntry } from "@/data/portfolio";
 import { HighlightedText } from "@/lib/skill-highlight";
 
@@ -5,11 +6,19 @@ interface CareerListProps {
   title: string;
   entries: readonly CareerEntry[];
   highlightSkill: string | null;
+  className?: string;
+  style?: CSSProperties;
 }
 
-export function CareerList({ title, entries, highlightSkill }: CareerListProps) {
+export function CareerList({
+  title,
+  entries,
+  highlightSkill,
+  className = "",
+  style,
+}: CareerListProps) {
   return (
-    <div className="space-y-3">
+    <div className={`space-y-3 ${className}`} style={style}>
       <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">{title}</h2>
       <div className="surface-raised divide-y divide-border rounded-2xl">
         {entries.map((item) => (

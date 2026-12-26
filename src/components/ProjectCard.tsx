@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { ChevronDownIcon, CodeIcon, ExternalArrowIcon, GithubIcon } from "@/components/Icons";
 import type { FeaturedProject } from "@/data/portfolio";
 import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
@@ -6,16 +6,26 @@ import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
 interface ProjectCardProps {
   project: FeaturedProject;
   highlightSkill?: string | null;
+  className?: string;
+  style?: CSSProperties;
 }
 
-export function ProjectCard({ project, highlightSkill = null }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  highlightSkill = null,
+  className = "",
+  style,
+}: ProjectCardProps) {
   const [open, setOpen] = useState(false);
   const panelId = `project-details-${project.id}`;
   const hasMultipleRepos = project.repos.length > 1;
   const primaryHref = project.href ?? project.repos[0]?.href;
 
   return (
-    <article className="surface-raised overflow-hidden rounded-2xl">
+    <article
+      className={`surface-raised overflow-hidden rounded-2xl ${className}`}
+      style={style}
+    >
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/Icons";
+import { pauseSmoothScroll, resumeSmoothScroll } from "@/lib/smooth-scroll";
 
 interface PortraitModalProps {
   open: boolean;
@@ -29,6 +30,7 @@ export function PortraitModal({
       wasOpenRef.current = true;
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      pauseSmoothScroll();
       closeBtnRef.current?.focus();
 
       const handleKeyDown = (event: KeyboardEvent) => {
@@ -42,6 +44,7 @@ export function PortraitModal({
       return () => {
         window.removeEventListener("keydown", handleKeyDown);
         document.body.style.overflow = prevOverflow;
+        resumeSmoothScroll();
       };
     }
 
@@ -60,6 +63,7 @@ export function PortraitModal({
       role="dialog"
       aria-modal="true"
       aria-label={alt}
+      data-lenis-prevent
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
