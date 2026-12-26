@@ -71,7 +71,10 @@ function AboutContent() {
   return (
     <>
       <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <article className="surface-raised reveal-card rounded-2xl p-6 sm:p-7" style={staggerStyle(0)}>
+        <article
+          className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+          style={staggerStyle(0)}
+        >
           <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
             Über mich
           </h2>
@@ -80,7 +83,10 @@ function AboutContent() {
           </p>
         </article>
 
-        <aside className="surface-raised reveal-card rounded-2xl p-6 sm:p-7" style={staggerStyle(1)}>
+        <aside
+          className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+          style={staggerStyle(1)}
+        >
           <h2 className="text-balance text-lg font-semibold tracking-tight">Eckdaten</h2>
           <dl className="mt-4 divide-y divide-border">
             {DETAILS.map((detail) => (
@@ -98,7 +104,10 @@ function AboutContent() {
         </aside>
       </div>
 
-      <article className="surface-raised reveal-card rounded-2xl p-6 sm:p-7" style={staggerStyle(2)}>
+      <article
+        className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+        style={staggerStyle(2)}
+      >
         <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
           Schwerpunkte &amp; Arbeitsweise
         </h2>

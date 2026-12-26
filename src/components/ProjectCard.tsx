@@ -22,10 +22,7 @@ export function ProjectCard({
   const primaryHref = project.href ?? project.repos[0]?.href;
 
   return (
-    <article
-      className={`surface-raised overflow-hidden rounded-2xl ${className}`}
-      style={style}
-    >
+    <article className={`surface-raised overflow-hidden rounded-2xl ${className}`} style={style}>
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
