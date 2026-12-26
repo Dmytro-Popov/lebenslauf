@@ -1,7 +1,16 @@
-import { type ComponentType, type KeyboardEvent, useRef } from "react";
+import {
+  type ComponentType,
+  type KeyboardEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { IconWeight } from "@phosphor-icons/react";
 import { BriefcaseIcon, CodeIcon, OrbitIcon, ProjectsIcon, UserIcon } from "@/components/Icons";
 import { TABS, type TabId } from "@/data/portfolio";
+import { scrollToElement } from "@/lib/smooth-scroll";
 
 const TAB_ICONS: Record<TabId, ComponentType<{ className?: string; weight?: IconWeight }>> = {
   start: OrbitIcon,
@@ -13,12 +22,105 @@ const TAB_ICONS: Record<TabId, ComponentType<{ className?: string; weight?: Icon
 
 const MOBILE_TABS = TABS.filter((item) => item.id !== "start");
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+interface PillState {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  ready: boolean;
+  animate: boolean;
+}
+
+const INITIAL_PILL_STATE: PillState = {
+  left: 0,
+  top: 0,
+  width: 0,
+  height: 0,
+  ready: false,
+  animate: false,
+};
+
+function useSlidingPill(
+  activeId: TabId,
+  containerRef: RefObject<HTMLDivElement | null>,
+  buttonRefs: RefObject<Record<TabId, HTMLButtonElement | null>>,
+): PillState {
+  const [pill, setPill] = useState<PillState>(INITIAL_PILL_STATE);
+  const prevActiveIdRef = useRef<TabId>(activeId);
+  const readyRef = useRef(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const measure = (shouldAnimate: boolean) => {
+      const activeButton = buttonRefs.current[activeId];
+      if (!activeButton || activeButton.offsetWidth === 0) return;
+
+      const nextLeft = activeButton.offsetLeft;
+      const nextTop = activeButton.offsetTop;
+      const nextWidth = activeButton.offsetWidth;
+      const nextHeight = activeButton.offsetHeight;
+      const animate = readyRef.current && shouldAnimate;
+      readyRef.current = true;
+
+      setPill((prev) => {
+        if (
+          prev.ready &&
+          prev.left === nextLeft &&
+          prev.top === nextTop &&
+          prev.width === nextWidth &&
+          prev.height === nextHeight &&
+          prev.animate === animate
+        ) {
+          return prev;
+        }
+        return {
+          left: nextLeft,
+          top: nextTop,
+          width: nextWidth,
+          height: nextHeight,
+          ready: true,
+          animate,
+        };
+      });
+    };
+
+    const tabChanged = prevActiveIdRef.current !== activeId;
+    prevActiveIdRef.current = activeId;
+    measure(tabChanged);
+
+    let disposed = false;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure(false)) : null;
+    resizeObserver?.observe(container);
+
+    if ("fonts" in document) {
+      void document.fonts.ready.then(() => {
+        if (!disposed) measure(false);
+      });
+    }
+
+    return () => {
+      disposed = true;
+      resizeObserver?.disconnect();
+    };
+  }, [activeId, containerRef, buttonRefs]);
+
+  return pill;
+}
+
 interface TabNavigationProps {
   activeTab: TabId;
   onSelectTab: (next: TabId) => void;
 }
 
 export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
+  const desktopListRef = useRef<HTMLDivElement | null>(null);
+  const mobileListRef = useRef<HTMLDivElement | null>(null);
+
   const desktopRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
     start: null,
     ueber: null,
@@ -37,16 +139,15 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
 
   const mobileActiveTab: Exclude<TabId, "start"> = activeTab === "start" ? "ueber" : activeTab;
 
+  const desktopPill = useSlidingPill(activeTab, desktopListRef, desktopRefs);
+  const mobilePill = useSlidingPill(mobileActiveTab, mobileListRef, mobileRefs);
+
   const handleSelectMobile = (next: TabId) => {
     onSelectTab(next);
     window.requestAnimationFrame(() => {
       const main = document.getElementById("main-content");
       if (!main) return;
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      main.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
-        block: "start",
-      });
+      scrollToElement(main, { offset: -16, block: "start", duration: 0.55 });
     });
   };
 
@@ -85,10 +186,23 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
     <>
       <div data-intro-chrome="true" className="no-print intro-tabbar mb-5 hidden lg:block">
         <div
+          ref={desktopListRef}
           role="tablist"
           aria-label="Bereiche"
-          className="tab-bar flex items-center justify-center gap-1 rounded-full p-1.5"
+          data-pill-ready={desktopPill.ready ? "true" : undefined}
+          className="tab-bar relative flex items-center justify-center gap-1 rounded-full p-1.5"
         >
+          <span
+            aria-hidden="true"
+            className="tab-pill"
+            data-animate={desktopPill.animate ? "true" : undefined}
+            style={{
+              transform: `translate3d(${desktopPill.left}px, ${desktopPill.top}px, 0)`,
+              width: `${desktopPill.width}px`,
+              height: `${desktopPill.height}px`,
+              opacity: desktopPill.ready ? 1 : 0,
+            }}
+          />
           {TABS.map((item, idx) => {
             const isActive = activeTab === item.id;
             const Icon = TAB_ICONS[item.id];
@@ -107,7 +221,7 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
                 data-active={isActive ? "true" : undefined}
                 onClick={() => onSelectTab(item.id)}
                 onKeyDown={(event) => handleKeyDown(event, idx, "desktop")}
-                className="tab-trigger inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap"
+                className="tab-trigger relative z-10 inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap"
               >
                 <Icon
                   weight={isActive ? "duotone" : "regular"}
@@ -125,10 +239,23 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
         className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <div
+          ref={mobileListRef}
           role="tablist"
           aria-label="Bereiche"
-          className="mobile-dock pointer-events-auto mx-auto grid max-w-[460px] grid-cols-4 gap-1 rounded-2xl p-1.5"
+          data-pill-ready={mobilePill.ready ? "true" : undefined}
+          className="mobile-dock relative pointer-events-auto mx-auto grid max-w-[460px] grid-cols-4 gap-1 rounded-2xl p-1.5"
         >
+          <span
+            aria-hidden="true"
+            className="mobile-dock-pill"
+            data-animate={mobilePill.animate ? "true" : undefined}
+            style={{
+              transform: `translate3d(${mobilePill.left}px, ${mobilePill.top}px, 0)`,
+              width: `${mobilePill.width}px`,
+              height: `${mobilePill.height}px`,
+              opacity: mobilePill.ready ? 1 : 0,
+            }}
+          />
           {MOBILE_TABS.map((item, idx) => {
             const isActive = mobileActiveTab === item.id;
             const Icon = TAB_ICONS[item.id];
@@ -148,7 +275,7 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
                 data-active={isActive ? "true" : undefined}
                 onClick={() => handleSelectMobile(item.id)}
                 onKeyDown={(event) => handleKeyDown(event, idx, "mobile")}
-                className="mobile-dock-trigger flex min-h-[52px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5"
+                className="mobile-dock-trigger relative z-10 flex min-h-[52px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5"
               >
                 <Icon
                   weight={isActive ? "duotone" : "regular"}

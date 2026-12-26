@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CareerList } from "@/components/CareerList";
 import { ExternalArrowIcon } from "@/components/Icons";
@@ -8,6 +8,7 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
 import { TabNavigation } from "@/components/TabNavigation";
 import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
+import { refreshSmoothScroll, scrollToElement, scrollToTop } from "@/lib/smooth-scroll";
 import {
   ABOUT_TEXT,
   CERTIFICATES,
@@ -62,11 +63,18 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function staggerStyle(index: number): CSSProperties {
+  return { "--stagger": index } as CSSProperties;
+}
+
 function AboutContent() {
   return (
     <>
       <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <article className="surface-raised rounded-2xl p-6 sm:p-7">
+        <article
+          className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+          style={staggerStyle(0)}
+        >
           <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
             Über mich
           </h2>
@@ -75,7 +83,10 @@ function AboutContent() {
           </p>
         </article>
 
-        <aside className="surface-raised rounded-2xl p-6 sm:p-7">
+        <aside
+          className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+          style={staggerStyle(1)}
+        >
           <h2 className="text-balance text-lg font-semibold tracking-tight">Eckdaten</h2>
           <dl className="mt-4 divide-y divide-border">
             {DETAILS.map((detail) => (
@@ -93,7 +104,10 @@ function AboutContent() {
         </aside>
       </div>
 
-      <article className="surface-raised rounded-2xl p-6 sm:p-7">
+      <article
+        className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+        style={staggerStyle(2)}
+      >
         <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
           Schwerpunkte &amp; Arbeitsweise
         </h2>
@@ -148,11 +162,7 @@ function Index() {
       const rect = target.getBoundingClientRect();
       const outOfView = rect.top < 96 || rect.bottom > window.innerHeight - 48;
       if (outOfView) {
-        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({
-          behavior: prefersReduced ? "auto" : "smooth",
-          block: "center",
-        });
+        scrollToElement(target, { block: "center", duration: 0.65 });
       }
     });
 
@@ -172,6 +182,16 @@ function Index() {
       void navigate({
         search: next === "start" ? {} : { tab: next },
         resetScroll: false,
+      });
+      window.requestAnimationFrame(() => {
+        refreshSmoothScroll();
+        if (
+          !highlightSkill &&
+          window.matchMedia("(min-width: 1024px)").matches &&
+          window.scrollY > 24
+        ) {
+          scrollToTop();
+        }
       });
     },
     [navigate],
@@ -238,27 +258,36 @@ function Index() {
                   className="tab-panel space-y-5"
                 >
                   <div className="space-y-4">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                    <h2
+                      className="reveal-card text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+                      style={staggerStyle(0)}
+                    >
                       Ausgewählte Projekte
                     </h2>
-                    {FEATURED_PROJECTS.map((project) => (
+                    {FEATURED_PROJECTS.map((project, index) => (
                       <ProjectCard
                         key={project.id}
                         project={project}
                         highlightSkill={activeHighlight}
+                        className="reveal-card"
+                        style={staggerStyle(index + 1)}
                       />
                     ))}
                   </div>
 
                   <div className="pt-2">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    <h2
+                      className="reveal-card text-lg font-semibold tracking-tight text-foreground"
+                      style={staggerStyle(FEATURED_PROJECTS.length + 1)}
+                    >
                       Weitere Projekte
                     </h2>
                     <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                      {MORE_PROJECTS.map((project) => (
+                      {MORE_PROJECTS.map((project, index) => (
                         <article
                           key={project.id}
-                          className="surface-raised flex flex-col justify-between rounded-2xl p-5"
+                          className="surface-raised reveal-card flex flex-col justify-between rounded-2xl p-5"
+                          style={staggerStyle(FEATURED_PROJECTS.length + 2 + index)}
                         >
                           <div>
                             <div className="flex items-start justify-between gap-3">
@@ -329,15 +358,22 @@ function Index() {
                     title="Praxiserfahrung"
                     entries={EXPERIENCE}
                     highlightSkill={activeHighlight}
+                    className="reveal-card"
+                    style={staggerStyle(0)}
                   />
 
                   <CareerList
                     title="Ausbildung & Weiterbildung"
                     entries={EDUCATION}
                     highlightSkill={activeHighlight}
+                    className="reveal-card"
+                    style={staggerStyle(1)}
                   />
 
-                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                  <div
+                    className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
+                    style={staggerStyle(2)}
+                  >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Zertifikate
                     </h2>
@@ -356,7 +392,10 @@ function Index() {
                     </ul>
                   </div>
 
-                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                  <div
+                    className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
+                    style={staggerStyle(3)}
+                  >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Weiterer Werdegang
                     </h2>
@@ -391,8 +430,12 @@ function Index() {
                   className="tab-panel space-y-5"
                 >
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {Object.entries(SKILLS).map(([group, items]) => (
-                      <div key={group} className="surface-raised rounded-2xl p-5">
+                    {Object.entries(SKILLS).map(([group, items], index) => (
+                      <div
+                        key={group}
+                        className="surface-raised reveal-card rounded-2xl p-5"
+                        style={staggerStyle(index)}
+                      >
                         <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                           {group}
                         </h2>
@@ -416,7 +459,10 @@ function Index() {
                     ))}
                   </div>
 
-                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                  <div
+                    className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
+                    style={staggerStyle(Object.keys(SKILLS).length)}
+                  >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Sprachen
                     </h2>

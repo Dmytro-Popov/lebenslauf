@@ -6,8 +6,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
+import { initSmoothScroll } from "@/lib/smooth-scroll";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -112,5 +113,6 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => initSmoothScroll(), []);
   return <Outlet />;
 }
