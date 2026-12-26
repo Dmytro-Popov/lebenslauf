@@ -27,14 +27,14 @@ function createLabelTexture(text: string): { texture: THREE.Texture; aspect: num
   const padding = 32;
   const canvas = document.createElement("canvas");
   const measureCtx = canvas.getContext("2d")!;
-  measureCtx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+  measureCtx.font = `600 ${fontSize}px "Geist Variable", Geist, system-ui, sans-serif`;
   const width = Math.ceil(measureCtx.measureText(text).width) + padding * 2;
   const height = fontSize + padding * 2;
   canvas.width = width;
   canvas.height = height;
 
   const ctx = canvas.getContext("2d")!;
-  ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+  ctx.font = `600 ${fontSize}px "Geist Variable", Geist, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
@@ -50,12 +50,16 @@ export class SkillsManager {
   readonly object = new THREE.Group();
   private readonly items: SkillSprite[] = [];
   private readonly raycaster = new THREE.Raycaster();
+  private readonly radius: number;
   private readonly baseColor: THREE.Color;
   private readonly accentColor: THREE.Color;
+  private readonly tmpWorld = new THREE.Vector3();
   private hovered: SkillSprite | null = null;
+  private introVisibility = 1;
   private readonly onSkillClick?: (skill: string) => void;
 
   constructor(options: SkillsOptions) {
+    this.radius = options.radius;
     this.baseColor = new THREE.Color(options.color);
     this.accentColor = new THREE.Color(options.accentColor);
     this.onSkillClick = options.onSkillClick;
@@ -84,8 +88,17 @@ export class SkillsManager {
     });
   }
 
+  /** Управляет прозрачностью и масштабом подписей во время интро-анимации. */
+  setIntroVisibility(value: number): void {
+    this.introVisibility = THREE.MathUtils.clamp(value, 0, 1);
+  }
+
   /** Обновляет hover по нормализованным координатам указателя. */
   updatePointer(pointer: THREE.Vector2, camera: THREE.Camera): boolean {
+    if (this.introVisibility < 0.85) {
+      this.hovered = null;
+      return false;
+    }
     this.raycaster.setFromCamera(pointer, camera);
     const hits = this.raycaster.intersectObjects(this.object.children, false);
     this.hovered = hits.length
@@ -98,16 +111,30 @@ export class SkillsManager {
     this.hovered = null;
   }
 
-  /** Плавная анимация hover-состояний. Без аллокаций в кадре. */
+  /** Плавная анимация hover-состояний и глубины (depth-fade). Без аллокаций в кадре. */
   update(): void {
+    const maxZ = this.radius * 1.05;
+    const introScale = 0.88 + 0.12 * this.introVisibility;
+    const isVisible = this.introVisibility > 0.01;
     for (const item of this.items) {
+      item.sprite.visible = isVisible;
       const target = item === this.hovered ? 1 : 0;
       item.hoverAmount = lerp(item.hoverAmount, target, 0.12);
-      const scale = 1 + item.hoverAmount * 0.45;
+
+      // Глубина по мировой оси Z: передние слова ярче и чуть крупнее, задние мягко уходят вглубь.
+      item.sprite.getWorldPosition(this.tmpWorld);
+      const depth = THREE.MathUtils.clamp((this.tmpWorld.z / maxZ + 1) * 0.5, 0, 1);
+      const depthCurve = Math.pow(depth, 1.35);
+
+      const depthScale = 0.84 + depthCurve * 0.22;
+      const hoverScale = 1 + item.hoverAmount * 0.35;
+      const scale = depthScale * hoverScale * introScale;
       item.sprite.scale.set(item.baseScale.x * scale, item.baseScale.y * scale, 1);
+
       const material = item.sprite.material as THREE.SpriteMaterial;
       material.color.copy(this.baseColor).lerp(this.accentColor, item.hoverAmount);
-      material.opacity = 0.85 + item.hoverAmount * 0.15;
+      const baseOpacity = 0.2 + depthCurve * 0.8;
+      material.opacity = lerp(baseOpacity, 1, item.hoverAmount) * this.introVisibility;
       // Лёгкое «свечение»: активное слово выносится поверх остальных.
       material.depthTest = item.hoverAmount < 0.5;
     }
@@ -115,6 +142,12 @@ export class SkillsManager {
 
   handleClick(): void {
     if (this.hovered && this.onSkillClick) this.onSkillClick(this.hovered.label);
+  }
+
+  /** Обновляет цвета слов и акцента при смене темы. */
+  setColors(color: string, accentColor: string): void {
+    this.baseColor.set(color);
+    this.accentColor.set(accentColor);
   }
 
   dispose(): void {

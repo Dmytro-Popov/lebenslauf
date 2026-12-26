@@ -1,324 +1,537 @@
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { CareerList } from "@/components/CareerList";
+import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
+import { PrintResume } from "@/components/PrintResume";
+import { ProfileSidebar } from "@/components/ProfileSidebar";
+import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
+import {
+  ABOUT_TEXT,
+  CERTIFICATES,
+  DETAILS,
+  EDUCATION,
+  EXPERIENCE,
+  FEATURED_PROJECTS,
+  LANGUAGES,
+  MORE_PROJECTS,
+  PREVIOUS_CAREER,
+  SKILLS,
+  TABS,
+  WORKFLOW_ITEMS,
+  type TabId,
+} from "@/data/portfolio";
+
+type SearchParams = {
+  tab?: Exclude<TabId, "start">;
+};
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): SearchParams => {
+    const raw = search.tab;
+    if (raw === "ueber" || raw === "projekte" || raw === "werdegang" || raw === "skills") {
+      return { tab: raw };
+    }
+    return {};
+  },
   head: () => ({
     meta: [
-      { title: "Dmytro Popov – Fachinformatiker für Anwendungsentwicklung" },
+      {
+        title: "Dmytro Popov – Junior Full-Stack- & Webentwickler | Fachinformatiker AE (IHK)",
+      },
       {
         name: "description",
         content:
-          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK), WordPress- und Webentwickler. Portfolio, Skills und Kontakt.",
+          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf Full-Stack- und Webentwicklung (React, TypeScript, Node.js, Express, LLM-APIs, MCP). Portfolio, Projekte, Skills und Kontakt.",
       },
-      { property: "og:title", content: "Dmytro Popov – Webentwickler in Hamburg" },
+      {
+        property: "og:title",
+        content: "Dmytro Popov – Junior Full-Stack- & Webentwickler in Hamburg",
+      },
       {
         property: "og:description",
         content:
-          "Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf WordPress, PHP und JavaScript.",
+          "Fachinformatiker für Anwendungsentwicklung (IHK) – React, TypeScript, Node.js, Express, LLM-APIs, MCP & WordPress.",
       },
       { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:locale", content: "de_DE" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
 });
 
 function Index() {
-  const skills = {
-    "Web & CMS": ["WordPress", "Elementor", "Gutenberg", "Themes & Plugins"],
-    Sprachen: ["HTML5", "CSS3", "JavaScript", "PHP-Snippets", "MySQL"],
-    Tools: ["Git", "VS Code", "Linux Shell", "Composer", "Jira", "DevTools"],
-    Methoden: ["Scrum", "Agile", "KI-gestützte Entwicklung"],
+  const { tab } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
+    start: null,
+    ueber: null,
+    projekte: null,
+    werdegang: null,
+    skills: null,
+  });
+
+  const activeTab: TabId = tab ?? "start";
+  const [highlightedSkill, setHighlightedSkill] = useState<{
+    skill: string;
+    nonce: number;
+  } | null>(null);
+  const activeHighlight = highlightedSkill?.skill ?? null;
+
+  useEffect(() => {
+    if (activeTab !== "start" && document.documentElement.dataset.intro) {
+      delete document.documentElement.dataset.intro;
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!highlightedSkill) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const target = document.querySelector<HTMLElement>("[data-skill-highlight='true']");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const outOfView = rect.top < 96 || rect.bottom > window.innerHeight - 48;
+      if (outOfView) {
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "center",
+        });
+      }
+    });
+
+    const timeoutId = window.setTimeout(() => {
+      setHighlightedSkill(null);
+    }, 2950);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [highlightedSkill, activeTab]);
+
+  const setTab = useCallback(
+    (next: TabId, highlightSkill?: string) => {
+      setHighlightedSkill(highlightSkill ? { skill: highlightSkill, nonce: Date.now() } : null);
+      void navigate({
+        search: next === "start" ? {} : { tab: next },
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let targetIndex = -1;
+
+    if (event.key === "ArrowRight") {
+      targetIndex = (currentIndex + 1) % TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      targetIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+    } else if (event.key === "Home") {
+      targetIndex = 0;
+    } else if (event.key === "End") {
+      targetIndex = TABS.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const targetTab = TABS[targetIndex];
+    setTab(targetTab.id);
+    tabRefs.current[targetTab.id]?.focus();
   };
 
-  const experience = [
-    {
-      role: "Praktikant Webentwicklung",
-      company: "ADence GmbH",
-      location: "Hamburg",
-      period: "04/2025 – 01/2026",
-      points: [
-        "Entwicklung und Gestaltung responsiver Webseiten mit WordPress (Themes, Elementor, Gutenberg).",
-        "Anpassung und Erweiterung von Themes und Plugins mit PHP-Snippets und JavaScript.",
-        "Einsatz von KI-Tools zur Optimierung von Workflows, Recherche und Fehleranalyse.",
-        "Wartung bestehender Websysteme: Updates, Bugfixes, Content-Anpassungen.",
-      ],
-    },
-    {
-      role: "Arbeitsschutzingenieur",
-      company: "KP Budova",
-      location: "Odessa, Ukraine",
-      period: "02/2018 – 02/2022",
-      points: [
-        "Entwicklung und Umsetzung von Gesundheits- und Sicherheitskonzepten.",
-        "Sicherheitsunterweisungen und Schulungen für Mitarbeitende.",
-        "Überwachung der Einhaltung von Standards und Dokumentation.",
-      ],
-    },
-    {
-      role: "Technischer Mitarbeiter im Wasserwerk",
-      company: "KP Budova",
-      location: "Odessa, Ukraine",
-      period: "10/2014 – 07/2016",
-      points: [
-        "Betrieb und Instandhaltung von Wasserbauwerken.",
-        "Sicherstellung einer unterbrechungsfreien Wasserversorgung.",
-      ],
-    },
-  ];
-
-  const education = [
-    {
-      title: "Umschulung zum Fachinformatiker für Anwendungsentwicklung (IHK)",
-      place: "BBQ – Baumann Bildung und Qualifizierung GmbH, Hamburg",
-      period: "01/2024 – 01/2026",
-      note: "Software-Engineering, MySQL, Linux, Scrum.",
-    },
-    {
-      title: "Deutschsprachkurse B1 und B2",
-      place: "DAA Deutsche Angestellten-Akademie GmbH, Hamburg",
-      period: "2022 – 2023",
-    },
-    {
-      title: "Studium der Agrobiologie und Weinbau",
-      place: "Staatliche Agraruniversität Odessa",
-      period: "2009 – 2014",
-    },
-  ];
-
-  const certificates = [
-    "Fachinformatiker für Anwendungsentwicklung (IHK) – 01/2026",
-    "EXIN Agile Scrum Foundation",
-    "EXIN Agile Scrum Master",
-    "Linux Essentials",
-  ];
-
-  const languages = [
-    { name: "Ukrainisch", level: "Muttersprache" },
-    { name: "Russisch", level: "Verhandlungssicher" },
-    { name: "Deutsch", level: "sehr gut" },
-    { name: "Englisch", level: "gute Kenntnisse" },
-    { name: "Bulgarisch", level: "gute Kenntnisse" },
-  ];
-
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-        <nav className="mx-auto flex w-[90%] max-w-[1800px] items-center justify-between px-6 py-4">
-          <a href="#top" className="font-semibold tracking-tight">
-            Dmytro <span className="text-muted-foreground">Popov</span>
-          </a>
-          <div className="hidden gap-8 text-sm text-muted-foreground md:flex">
-            <a href="#ueber" className="hover:text-foreground">Über mich</a>
-            <a href="#erfahrung" className="hover:text-foreground">Erfahrung</a>
-            <a href="#skills" className="hover:text-foreground">Skills</a>
-            <a href="#ausbildung" className="hover:text-foreground">Ausbildung</a>
-            <a href="#kontakt" className="hover:text-foreground">Kontakt</a>
-          </div>
-          <a
-            href="mailto:dmytro.ppv.23@gmail.com"
-            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            E-Mail schreiben
-          </a>
-        </nav>
-      </header>
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* Skip link for keyboard users */}
+      <a
+        href="#main-content"
+        className="btn-accent sr-only rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+      >
+        Zum Inhalt springen
+      </a>
 
-      {/* Hero */}
-      <section id="top" className="mx-auto w-[90%] max-w-[1800px] px-6 pt-16 pb-24 md:pt-24">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <div>
-            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-muted-foreground">
-              Hamburg · Verfügbar ab 02/2026
-            </p>
-            <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-              Dmytro Popov —<br />
-              <span className="text-muted-foreground">
-                Fachinformatiker für Anwendungsentwicklung.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-4xl text-lg text-muted-foreground">
-              Ich baue und pflege moderne Websites mit WordPress, PHP und
-              JavaScript. Strukturiert, zuverlässig und mit einem Blick fürs
-              Detail — bereit für den nächsten Schritt in Ihrem Team.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#kontakt"
-                className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:opacity-90"
-              >
-                Zusammenarbeiten
-              </a>
-              <a
-                href="#erfahrung"
-                className="rounded-full border border-border px-6 py-3 text-sm font-medium hover:bg-secondary"
-              >
-                Erfahrung ansehen
-              </a>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full min-w-0">
-            <SkillSphere />
-          </div>
-        </div>
-      </section>
+      <div className="mx-auto w-[94%] max-w-[1360px] px-2 py-6 sm:px-4 sm:py-8 lg:py-10 print:w-full print:max-w-full print:px-0 print:py-0">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-12 print:block">
+          {/* Left sticky profile sidebar */}
+          <ProfileSidebar className="intro-sidebar" />
 
-      {/* Über mich */}
-      <section id="ueber" className="border-t border-border bg-secondary/40">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Über mich</h2>
-          <p className="mt-6 max-w-4xl text-lg leading-relaxed text-muted-foreground">
-            Nach mehreren Jahren Berufserfahrung in der Ukraine bin ich in
-            Hamburg beruflich neu durchgestartet: Umschulung zum
-            Fachinformatiker für Anwendungsentwicklung (IHK) und Praxis als
-            Webentwickler bei einer Hamburger Agentur. Ich liebe es, Ideen
-            in saubere, wartbare Websites zu übersetzen — von Design-
-            Anpassungen bis zu individuellen Plugins.
-          </p>
-        </div>
-      </section>
-
-      {/* Erfahrung */}
-      <section id="erfahrung" className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Berufserfahrung</h2>
-        <div className="mt-12 space-y-10">
-          {experience.map((e) => (
-            <article
-              key={e.role + e.period}
-              className="grid gap-6 border-t border-border pt-8 md:grid-cols-[220px_1fr]"
+          {/* Right tabbed content column */}
+          <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
+            {/* Pill tab navigation (screen only) */}
+            <div
+              data-intro-chrome="true"
+              className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static"
             >
-              <div className="text-sm text-muted-foreground">
-                <div className="font-medium text-foreground">{e.period}</div>
-                <div>{e.location}</div>
-              </div>
-              <div>
-                <h3 className="text-xl font-medium">{e.role}</h3>
-                <p className="text-muted-foreground">{e.company}</p>
-                <ul className="mt-4 space-y-2 text-muted-foreground">
-                  {e.points.map((p) => (
-                    <li key={p} className="flex gap-3">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+              <div className="tab-bar flex items-center justify-between gap-1 rounded-full p-1">
+                <div
+                  role="tablist"
+                  aria-label="Bereiche"
+                  className="flex min-w-0 flex-1 items-center gap-1"
+                >
+                  {(() => {
+                    const startTab = TABS[0];
+                    const isStartActive = activeTab === startTab.id;
+                    return (
+                      <button
+                        ref={(el) => {
+                          tabRefs.current[startTab.id] = el;
+                        }}
+                        id={`tab-${startTab.id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isStartActive}
+                        aria-controls={`panel-${startTab.id}`}
+                        aria-label={startTab.label}
+                        title={startTab.label}
+                        tabIndex={isStartActive ? 0 : -1}
+                        data-active={isStartActive ? "true" : undefined}
+                        onClick={() => setTab(startTab.id)}
+                        onKeyDown={(event) => handleTabKeyDown(event, 0)}
+                        className="tab-trigger relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
+                      >
+                        <OrbitIcon
+                          className={`h-[18px] w-[18px] ${isStartActive ? "text-primary" : ""}`}
+                        />
+                      </button>
+                    );
+                  })()}
 
-      {/* Skills */}
-      <section id="skills" className="border-t border-border bg-secondary/40">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Skills</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {Object.entries(skills).map(([group, items]) => (
-              <div
-                key={group}
-                className="rounded-2xl border border-border bg-background p-6"
-              >
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  {group}
-                </h3>
-                <ul className="mt-4 space-y-2">
-                  {items.map((it) => (
-                    <li key={it} className="text-foreground">{it}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Ausbildung + Zertifikate + Sprachen */}
-      <section id="ausbildung" className="mx-auto w-[90%] max-w-[1800px] px-6 py-20">
-        <div className="grid gap-16 lg:grid-cols-[1.4fr_1fr]">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Ausbildung</h2>
-            <div className="mt-10 space-y-8">
-              {education.map((ed) => (
-                <div key={ed.title} className="border-l-2 border-border pl-6">
-                  <div className="text-sm text-muted-foreground">{ed.period}</div>
-                  <h3 className="mt-1 text-lg font-medium">{ed.title}</h3>
-                  <p className="text-muted-foreground">{ed.place}</p>
-                  {ed.note && <p className="mt-1 text-sm text-muted-foreground">{ed.note}</p>}
+                  <div className="no-scrollbar flex min-w-0 flex-1 items-center justify-around gap-0.5 overflow-x-auto sm:justify-center sm:gap-1 sm:overflow-visible">
+                    {TABS.slice(1).map((item, idx) => {
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          ref={(el) => {
+                            tabRefs.current[item.id] = el;
+                          }}
+                          id={`tab-${item.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-controls={`panel-${item.id}`}
+                          tabIndex={isActive ? 0 : -1}
+                          data-active={isActive ? "true" : undefined}
+                          onClick={() => setTab(item.id)}
+                          onKeyDown={(event) => handleTabKeyDown(event, idx + 1)}
+                          className="tab-trigger flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-          <div className="space-y-12">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Zertifikate</h2>
-              <ul className="mt-6 space-y-3">
-                {certificates.map((c) => (
-                  <li key={c} className="flex gap-3 text-muted-foreground">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60" />
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Sprachen</h2>
-              <ul className="mt-6 space-y-3">
-                {languages.map((l) => (
-                  <li key={l.name} className="flex items-baseline justify-between border-b border-border pb-2">
-                    <span className="font-medium">{l.name}</span>
-                    <span className="text-sm text-muted-foreground">{l.level}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Kontakt */}
-      <section id="kontakt" className="border-t border-border bg-primary text-primary-foreground">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6 py-24 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">
-            Lassen Sie uns sprechen.
-          </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-lg opacity-80">
-            Ich freue mich über Anfragen zu Festanstellungen, Werkstudentenstellen
-            oder Freelance-Projekten rund um Web- und WordPress-Entwicklung.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="mailto:dmytro.ppv.23@gmail.com"
-              className="rounded-full bg-primary-foreground px-6 py-3 text-sm font-medium text-primary hover:opacity-90"
-            >
-              dmytro.ppv.23@gmail.com
-            </a>
-            <a
-              href="tel:+4915732007891"
-              className="rounded-full border border-primary-foreground/40 px-6 py-3 text-sm font-medium hover:bg-primary-foreground/10"
-            >
-              0157 3200 7891
-            </a>
-            <a
-              href="https://github.com/Dmytro-Popov"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-primary-foreground/40 px-6 py-3 text-sm font-medium hover:bg-primary-foreground/10"
-            >
-              GitHub
-            </a>
-          </div>
-          <p className="mt-10 text-sm opacity-70">
-            Steinbeker Marktstraße 83, 22117 Hamburg
-          </p>
-        </div>
-      </section>
+                <div className="flex shrink-0 items-center pr-1">
+                  <ThemeToggle />
+                </div>
+              </div>
+            </div>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        <div className="mx-auto w-[90%] max-w-[1800px] px-6">
-          © {new Date().getFullYear()} Dmytro Popov. Alle Rechte vorbehalten.
+            {/* Active interactive panel (screen only) */}
+            <div className="print:hidden">
+              {activeTab === "start" && (
+                <section
+                  key="start"
+                  id="panel-start"
+                  role="tabpanel"
+                  aria-labelledby="tab-start"
+                  className="tab-panel flex flex-col items-center pt-1 sm:pt-2"
+                >
+                  <SkillSphere variant="stage" onNavigateTab={setTab} />
+                </section>
+              )}
+
+              {activeTab === "ueber" && (
+                <section
+                  key="ueber"
+                  id="panel-ueber"
+                  role="tabpanel"
+                  aria-labelledby="tab-ueber"
+                  className="tab-panel space-y-5"
+                >
+                  {/* Über mich & Eckdaten */}
+                  <div className="grid items-start gap-5 xl:grid-cols-[1.45fr_1fr]">
+                    <article className="surface-raised rounded-2xl p-6 sm:p-7">
+                      <h2 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
+                        Über mich
+                      </h2>
+                      <p className="mt-3.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+                        {ABOUT_TEXT}
+                      </p>
+                    </article>
+
+                    <aside className="surface-raised rounded-2xl p-6 sm:p-7">
+                      <h2 className="text-balance text-lg font-semibold tracking-tight">
+                        Eckdaten
+                      </h2>
+                      <dl className="mt-4 divide-y divide-border">
+                        {DETAILS.map((detail) => (
+                          <div
+                            key={detail.label}
+                            className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
+                          >
+                            <dt className="text-xs text-muted-foreground sm:text-sm">
+                              {detail.label}
+                            </dt>
+                            <dd className="text-right text-xs font-medium text-foreground sm:text-sm">
+                              {detail.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </aside>
+                  </div>
+
+                  {/* Schwerpunkte & Arbeitsweise */}
+                  <article className="surface-raised rounded-2xl p-6 sm:p-7">
+                    <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
+                      Schwerpunkte &amp; Arbeitsweise
+                    </h2>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {WORKFLOW_ITEMS.map((item) => (
+                        <div key={item.title} className="tag-chip rounded-xl p-4">
+                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                            {item.title}
+                          </h3>
+                          <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                            {item.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+                </section>
+              )}
+
+              {activeTab === "projekte" && (
+                <section
+                  key="projekte"
+                  id="panel-projekte"
+                  role="tabpanel"
+                  aria-labelledby="tab-projekte"
+                  className="tab-panel space-y-5"
+                >
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                      Ausgewählte Projekte
+                    </h2>
+                    {FEATURED_PROJECTS.map((project) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        highlightSkill={activeHighlight}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="pt-2">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                      Weitere Projekte
+                    </h2>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      {MORE_PROJECTS.map((project) => (
+                        <article
+                          key={project.id}
+                          className="surface-raised flex flex-col justify-between rounded-2xl p-5"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <h3 className="text-base font-semibold tracking-tight text-foreground">
+                                  {project.title}
+                                </h3>
+                                <p className="mt-0.5 text-xs font-medium text-primary">
+                                  {project.meta}
+                                </p>
+                              </div>
+                              {project.href ? (
+                                <a
+                                  href={project.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${project.title} auf GitHub ansehen (öffnet in neuem Tab)`}
+                                  title="Auf GitHub ansehen"
+                                  className="btn-tactile relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
+                                >
+                                  <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
+                                </a>
+                              ) : (
+                                project.badge && (
+                                  <span className="tag-chip shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+                                    {project.badge}
+                                  </span>
+                                )
+                              )}
+                            </div>
+                            <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
+                              <HighlightedText text={project.description} skill={activeHighlight} />
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {project.tags.map((tag) => {
+                              const isHighlighted = matchesSkillChip(tag, activeHighlight);
+                              return (
+                                <span
+                                  key={tag}
+                                  data-skill-highlight={isHighlighted ? "true" : undefined}
+                                  className={`tag-chip rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground ${
+                                    isHighlighted ? "skill-chip-highlight" : ""
+                                  }`}
+                                >
+                                  {tag}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {activeTab === "werdegang" && (
+                <section
+                  key="werdegang"
+                  id="panel-werdegang"
+                  role="tabpanel"
+                  aria-labelledby="tab-werdegang"
+                  className="tab-panel space-y-5"
+                >
+                  {/* Praxiserfahrung */}
+                  <CareerList
+                    title="Praxiserfahrung"
+                    entries={EXPERIENCE}
+                    highlightSkill={activeHighlight}
+                  />
+
+                  {/* Ausbildung & Weiterbildung */}
+                  <CareerList
+                    title="Ausbildung & Weiterbildung"
+                    entries={EDUCATION}
+                    highlightSkill={activeHighlight}
+                  />
+
+                  {/* Zertifikate */}
+                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                      Zertifikate
+                    </h2>
+                    <ul className="mt-4 divide-y divide-border">
+                      {CERTIFICATES.map((cert) => (
+                        <li
+                          key={cert.title}
+                          className="flex items-baseline justify-between gap-4 py-2.5 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0"
+                        >
+                          <span>{cert.title}</span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                            {cert.date}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Weiterer Werdegang */}
+                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                      Weiterer Werdegang
+                    </h2>
+                    <div className="mt-4 divide-y divide-border">
+                      {PREVIOUS_CAREER.map((item) => (
+                        <div key={item.title + item.period} className="py-3.5 first:pt-0 last:pb-0">
+                          <div className="font-mono text-xs tabular-nums text-muted-foreground">
+                            {item.period}
+                          </div>
+                          <h3 className="mt-1 text-base font-medium tracking-tight text-foreground">
+                            {item.title}
+                          </h3>
+                          <p className="text-sm text-muted-foreground">{item.place}</p>
+                          {item.note && (
+                            <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+                              {item.note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {activeTab === "skills" && (
+                <section
+                  key="skills"
+                  id="panel-skills"
+                  role="tabpanel"
+                  aria-labelledby="tab-skills"
+                  className="tab-panel space-y-5"
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {Object.entries(SKILLS).map(([group, items]) => (
+                      <div key={group} className="surface-raised rounded-2xl p-5">
+                        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                          {group}
+                        </h2>
+                        <ul className="mt-3.5 flex flex-wrap gap-2">
+                          {items.map((item) => {
+                            const isHighlighted = matchesSkillChip(item, activeHighlight);
+                            return (
+                              <li
+                                key={item}
+                                data-skill-highlight={isHighlighted ? "true" : undefined}
+                                className={`tag-chip rounded-lg px-3 py-1.5 text-xs font-medium text-foreground/90 sm:text-sm ${
+                                  isHighlighted ? "skill-chip-highlight" : ""
+                                }`}
+                              >
+                                {item}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Sprachen */}
+                  <div className="surface-raised rounded-2xl p-5 sm:p-6">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                      Sprachen
+                    </h2>
+                    <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {LANGUAGES.map((lang) => (
+                        <li key={lang.name} className="tag-chip rounded-xl px-4 py-3">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-medium text-foreground">{lang.name}</span>
+                            <span className="font-mono text-xs font-medium text-primary">
+                              {lang.level}
+                            </span>
+                          </div>
+                          {lang.note && (
+                            <p className="mt-1 text-xs text-muted-foreground">{lang.note}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* Complete A4 print layout (print only) */}
+            <PrintResume />
+          </main>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

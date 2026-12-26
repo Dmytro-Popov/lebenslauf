@@ -1,24 +1,26 @@
-# Lebenslauf
+# Dmytro Popov – Lebenslauf & Portfolio
 
-можно ли писать тебе на русском?
+Personal CV and portfolio website of Dmytro Popov (Fachinformatiker für Anwendungsentwicklung, Hamburg), featuring an interactive 3D skill sphere built with Three.js.
 
-This project was built with [Lovable](https://lovable.dev).
+## Tech Stack
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7c65858d-cb85-44e6-8f2e-7ad1502ad6fc).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **React 19** + **TypeScript**
+- **TanStack Start** & **TanStack Router**
+- **Vite 8** + **Nitro**
+- **Tailwind CSS v4**
+- **Three.js**
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
 npm run dev
 ```
+
+## Scripts
+
+- `npm run dev` — start local dev server
+- `npm run build` — build for production
+- `npm run preview` — preview the production build
+- `npm run lint` — run ESLint
+- `npm run format` — format files with Prettier

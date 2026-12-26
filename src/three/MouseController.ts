@@ -15,8 +15,12 @@ export class MouseController {
   private target = new THREE.Vector2(0, 0);
   private active = false;
   private dragging = false;
+  private activePointerId: number | null = null;
+  private touchDragDecided: "pending" | "horizontal" | "vertical" = "pending";
   private lastX = 0;
   private lastY = 0;
+  private startX = 0;
+  private startY = 0;
   private dragTotal = 0;
   private suppressClick = false;
 
@@ -33,11 +37,32 @@ export class MouseController {
   }
 
   private handleDown = (event: PointerEvent): void => {
-    this.dragging = true;
+    if (this.dragging) return;
+    const rect = this.element.getBoundingClientRect();
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    const x = ((event.clientX - rect.left) / width) * 2 - 1;
+    const y = -(((event.clientY - rect.top) / height) * 2 - 1);
+    this.pointer.set(x, y);
+    this.target.set(x, y);
+    this.active = true;
+    this.activePointerId = event.pointerId;
     this.lastX = event.clientX;
     this.lastY = event.clientY;
+    this.startX = event.clientX;
+    this.startY = event.clientY;
     this.dragTotal = 0;
     this.suppressClick = false;
+
+    // On touch devices, avoid capturing immediately so vertical swipes scroll the page.
+    if (event.pointerType === "touch") {
+      this.touchDragDecided = "pending";
+      this.dragging = false;
+      return;
+    }
+
+    this.touchDragDecided = "horizontal";
+    this.dragging = true;
     try {
       this.element.setPointerCapture(event.pointerId);
     } catch {
@@ -46,7 +71,10 @@ export class MouseController {
   };
 
   private handleUp = (event: PointerEvent): void => {
+    if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
     this.dragging = false;
+    this.activePointerId = null;
+    this.touchDragDecided = "pending";
     try {
       if (this.element.hasPointerCapture(event.pointerId)) {
         this.element.releasePointerCapture(event.pointerId);
@@ -57,9 +85,38 @@ export class MouseController {
   };
 
   private handleMove = (event: PointerEvent): void => {
+    if (this.activePointerId !== null && event.pointerId !== this.activePointerId) {
+      return;
+    }
+
+    if (event.pointerType === "touch" && this.activePointerId === event.pointerId) {
+      if (this.touchDragDecided === "pending") {
+        const totalDx = Math.abs(event.clientX - this.startX);
+        const totalDy = Math.abs(event.clientY - this.startY);
+        if (totalDx + totalDy < 8) return;
+        if (totalDx > totalDy * 1.25) {
+          this.touchDragDecided = "horizontal";
+          this.dragging = true;
+          try {
+            this.element.setPointerCapture(event.pointerId);
+          } catch {
+            // ignore
+          }
+        } else {
+          this.touchDragDecided = "vertical";
+          this.suppressClick = true;
+          return;
+        }
+      } else if (this.touchDragDecided === "vertical") {
+        return;
+      }
+    }
+
     const rect = this.element.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    const width = rect.width || 1;
+    const height = rect.height || 1;
+    const x = ((event.clientX - rect.left) / width) * 2 - 1;
+    const y = -(((event.clientY - rect.top) / height) * 2 - 1);
     this.pointer.set(x, y);
     this.target.set(x, y);
     this.active = true;
@@ -72,8 +129,6 @@ export class MouseController {
       this.dragTotal += Math.abs(dx) + Math.abs(dy);
       if (this.dragTotal > 8) this.suppressClick = true;
 
-      const width = rect.width || 1;
-      const height = rect.height || 1;
       // Полный проход по ширине/высоте контейнера = 180° вращения сферы.
       this.dragDelta.x += (dx / width) * Math.PI;
       this.dragDelta.y += (dy / height) * Math.PI;
@@ -81,13 +136,10 @@ export class MouseController {
   };
 
   private handleLeave = (): void => {
+    if (this.dragging) return;
     this.target.set(0, 0);
     this.pointer.set(10, 10); // уводим луч за пределы сцены
     this.active = false;
-    if (this.dragging) {
-      this.dragging = false;
-      this.suppressClick = true;
-    }
   };
 
   private handleClick = (): void => {
