@@ -33,6 +33,7 @@
   --color-primary: var(--primary);
   --color-primary-highlight: var(--primary-highlight);
   --color-primary-foreground: var(--primary-foreground);
+  --color-status-available: var(--status-available);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -64,6 +65,8 @@
   --primary-highlight: oklch(0.53 0.195 36);
   --primary-foreground: oklch(0.99 0.003 45);
   --primary-glow: oklch(0.49 0.195 34 / 28%);
+  --status-available: oklch(0.45 0.095 166);
+  --status-available-glow: oklch(0.45 0.095 166 / 26%);
   --accent: oklch(0.905 0.008 260);
   --accent-foreground: oklch(0.21 0.02 262);
   --border: oklch(0.21 0.02 262 / 9%);
@@ -89,6 +92,8 @@
   --primary-highlight: oklch(0.765 0.155 43);
   --primary-foreground: oklch(0.15 0.018 36);
   --primary-glow: oklch(0.685 0.195 36 / 38%);
+  --status-available: oklch(0.73 0.105 166);
+  --status-available-glow: oklch(0.73 0.105 166 / 34%);
   --accent: oklch(0.285 0.018 262);
   --accent-foreground: oklch(0.95 0.008 260);
   --border: oklch(1 0 0 / 7%);
@@ -146,6 +151,81 @@
   .tag-chip {
     background: color-mix(in oklch, var(--surface-recessed) 65%, transparent);
     border: 1px solid var(--border);
+  }
+
+  .avatar-frame {
+    border: 1px solid var(--edge-highlight);
+    box-shadow:
+      6px 8px 18px color-mix(in oklch, var(--shadow-dark) 68%, transparent),
+      -3px -3px 10px color-mix(in oklch, var(--shadow-light) 65%, transparent);
+  }
+
+  .avatar-trigger {
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 150ms var(--ease-out);
+  }
+
+  .avatar-trigger img {
+    transition: transform 220ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .avatar-trigger:hover {
+      border-color: color-mix(in oklch, var(--primary) 45%, var(--edge-highlight));
+      box-shadow:
+        8px 10px 22px color-mix(in oklch, var(--shadow-dark) 75%, transparent),
+        -4px -4px 12px color-mix(in oklch, var(--shadow-light) 70%, transparent);
+    }
+
+    .avatar-trigger:hover img {
+      transform: scale(1.03);
+    }
+  }
+
+  .avatar-trigger:active {
+    transform: scale(0.97);
+  }
+
+  .portrait-backdrop {
+    animation: portrait-fade-in 180ms var(--ease-out) both;
+  }
+
+  .portrait-dialog {
+    animation: portrait-pop-in 220ms var(--ease-out) both;
+  }
+
+  @keyframes portrait-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes portrait-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .status-card {
+    background: color-mix(in oklch, var(--status-available) 7%, var(--surface-recessed));
+    border: 1px solid color-mix(in oklch, var(--status-available) 24%, var(--border));
+  }
+
+  .status-dot {
+    background-color: var(--status-available);
+    box-shadow:
+      0 0 0 3px color-mix(in oklch, var(--status-available) 18%, transparent),
+      0 0 10px var(--status-available-glow);
   }
 
   .btn-tactile {
@@ -709,6 +789,19 @@
     pointer-events: auto !important;
   }
 
+  .portrait-backdrop,
+  .portrait-dialog {
+    animation: none !important;
+  }
+
+  .avatar-trigger,
+  .avatar-trigger img,
+  .avatar-trigger:hover img,
+  .avatar-trigger:active {
+    transform: none !important;
+    transition: border-color 150ms var(--ease-out) !important;
+  }
+
   .skill-mark,
   .skill-chip-highlight {
     animation: none !important;
@@ -738,6 +831,7 @@
     --muted: #f4f4f5;
     --muted-foreground: #4b5563;
     --primary: #b53a1b;
+    --status-available: #1f5c47;
     --border: #d4d4d8;
     --color-background: #ffffff;
     --color-foreground: #111827;
@@ -745,6 +839,7 @@
     --color-card-foreground: #111827;
     --color-muted-foreground: #4b5563;
     --color-primary: #b53a1b;
+    --color-status-available: #1f5c47;
     --color-border: #d4d4d8;
     background: #ffffff !important;
     color: #111827 !important;
@@ -780,6 +875,12 @@
     border-bottom: 1px solid #d4d4d8 !important;
     padding: 0 0 0.85rem 0 !important;
     margin-bottom: 0.5rem !important;
+  }
+
+  .status-card {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
   }
 
   article,

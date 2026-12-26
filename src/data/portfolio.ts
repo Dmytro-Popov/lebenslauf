@@ -10,6 +10,9 @@ export const TABS: readonly { id: TabId; label: string; iconOnly?: boolean }[] =
 
 export const PROFILE = {
   name: "Dmytro Popov",
+  avatar: "/avatar.jpg",
+  portrait: "/portrait.jpg",
+  avatarAlt: "Porträtfoto von Dmytro Popov",
   tagline: "Junior Full-Stack- & Webentwickler",
   qualification: "Fachinformatiker für Anwendungsentwicklung (IHK)",
   location: "Hamburg, Deutschland",

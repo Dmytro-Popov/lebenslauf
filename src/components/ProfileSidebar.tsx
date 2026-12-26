@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  BriefcaseIcon,
-  CheckIcon,
-  CopyIcon,
-  ExternalArrowIcon,
-  MailIcon,
-  PrinterIcon,
-} from "@/components/Icons";
+import { CheckIcon, CopyIcon, ExternalArrowIcon, MailIcon, PrinterIcon } from "@/components/Icons";
+import { PortraitModal } from "@/components/PortraitModal";
 import { PROFILE } from "@/data/portfolio";
 
 interface ProfileSidebarProps {
@@ -15,6 +9,8 @@ interface ProfileSidebarProps {
 
 export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
   const [copied, setCopied] = useState(false);
+  const [portraitOpen, setPortraitOpen] = useState(false);
+  const avatarButtonRef = useRef<HTMLButtonElement>(null);
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -46,15 +42,38 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
       data-intro-chrome="true"
       className={`surface-raised rounded-3xl p-6 lg:sticky lg:top-8 print:rounded-none print:border-0 print:border-b print:border-border print:p-0 print:pb-4 ${className}`}
     >
-      {/* Pure typographic header (no avatar / monogram) */}
-      <div>
-        <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
-          {PROFILE.name}
-        </h1>
-        <p className="mt-1.5 text-sm font-medium text-primary">{PROFILE.tagline}</p>
-        <p className="mt-0.5 text-xs font-medium text-foreground/80">{PROFILE.qualification}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{PROFILE.location}</p>
+      {/* Identity header with portrait (avatar hidden in print) */}
+      <div className="flex items-center gap-3.5 sm:gap-4 print:block">
+        <button
+          ref={avatarButtonRef}
+          type="button"
+          onClick={() => setPortraitOpen(true)}
+          aria-label="Porträtfoto vergrößern"
+          title="Porträtfoto vergrößern"
+          className="no-print avatar-frame avatar-trigger group relative h-[78px] w-[78px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-surface-recessed sm:h-[84px] sm:w-[84px]"
+        >
+          <img
+            src={PROFILE.avatar}
+            alt={PROFILE.avatarAlt}
+            width={84}
+            height={84}
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover"
+          />
+        </button>
+        <div className="min-w-0">
+          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-tight text-foreground sm:text-2xl xl:text-[1.55rem]">
+            {PROFILE.name}
+          </h1>
+          <p className="mt-1 text-sm font-medium leading-snug text-primary">{PROFILE.tagline}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{PROFILE.location}</p>
+        </div>
       </div>
+
+      <p className="mt-3 text-xs font-medium text-foreground/85 print:mt-1">
+        {PROFILE.qualification}
+      </p>
 
       {/* Short bio (screen only — About section covers it in print) */}
       <p className="no-print mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
@@ -74,10 +93,13 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
       </ul>
 
       {/* Availability status row */}
-      <div className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground print:mt-3">
-        <BriefcaseIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      <div className="status-card mt-5 flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground print:mt-3">
+        <span
+          aria-hidden="true"
+          className="status-dot mt-1.5 h-2 w-2 shrink-0 rounded-full print:hidden"
+        />
         <p>
-          <span className="font-medium text-foreground">{PROFILE.status}</span>
+          <span className="font-medium text-status-available">{PROFILE.status}</span>
           <br />
           <span>{PROFILE.statusMeta}</span>
         </p>
@@ -155,6 +177,16 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
           <span>PDF drucken</span>
         </button>
       </div>
+
+      <PortraitModal
+        open={portraitOpen}
+        onClose={() => setPortraitOpen(false)}
+        src={PROFILE.portrait}
+        alt={PROFILE.avatarAlt}
+        name={PROFILE.name}
+        location={PROFILE.location}
+        returnFocusTo={avatarButtonRef}
+      />
     </aside>
   );
 }
