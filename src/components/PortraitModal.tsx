@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { CloseIcon } from "@/components/Icons";
 
 interface PortraitModalProps {
   open: boolean;
@@ -83,18 +84,7 @@ export function PortraitModal({
             aria-label="Porträtfoto schließen"
             className="absolute top-2.5 right-2.5 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white active:scale-95"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 

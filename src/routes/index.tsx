@@ -1,12 +1,12 @@
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CareerList } from "@/components/CareerList";
-import { ExternalArrowIcon, OrbitIcon } from "@/components/Icons";
+import { ExternalArrowIcon } from "@/components/Icons";
 import { PrintResume } from "@/components/PrintResume";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SkillSphere } from "@/components/SkillSphere";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { TabNavigation } from "@/components/TabNavigation";
 import { HighlightedText, matchesSkillChip } from "@/lib/skill-highlight";
 import {
   ABOUT_TEXT,
@@ -19,7 +19,6 @@ import {
   MORE_PROJECTS,
   PREVIOUS_CAREER,
   SKILLS,
-  TABS,
   WORKFLOW_ITEMS,
   type TabId,
 } from "@/data/portfolio";
@@ -66,13 +65,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
-    start: null,
-    ueber: null,
-    projekte: null,
-    werdegang: null,
-    skills: null,
-  });
 
   const activeTab: TabId = tab ?? "start";
   const [highlightedSkill, setHighlightedSkill] = useState<{
@@ -125,27 +117,6 @@ function Index() {
     [navigate],
   );
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-    let targetIndex = -1;
-
-    if (event.key === "ArrowRight") {
-      targetIndex = (currentIndex + 1) % TABS.length;
-    } else if (event.key === "ArrowLeft") {
-      targetIndex = (currentIndex - 1 + TABS.length) % TABS.length;
-    } else if (event.key === "Home") {
-      targetIndex = 0;
-    } else if (event.key === "End") {
-      targetIndex = TABS.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    const targetTab = TABS[targetIndex];
-    setTab(targetTab.id);
-    tabRefs.current[targetTab.id]?.focus();
-  };
-
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <a
@@ -155,81 +126,12 @@ function Index() {
         Zum Inhalt springen
       </a>
 
-      <div className="mx-auto w-[94%] max-w-[1360px] px-2 py-6 sm:px-4 sm:py-8 lg:py-10 print:w-full print:max-w-full print:px-0 print:py-0">
+      <div className="mx-auto w-[94%] max-w-[1360px] px-2 pt-6 pb-[calc(6.25rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-8 sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:py-10 print:w-full print:max-w-full print:px-0 print:py-0">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-12 print:block">
           <ProfileSidebar className="intro-sidebar" />
 
-          <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
-            <div
-              data-intro-chrome="true"
-              className="no-print intro-tabbar sticky top-3 z-30 mb-5 lg:static"
-            >
-              <div className="tab-bar flex items-center justify-between gap-1 rounded-full p-1">
-                <div
-                  role="tablist"
-                  aria-label="Bereiche"
-                  className="flex min-w-0 flex-1 items-center gap-1"
-                >
-                  {(() => {
-                    const startTab = TABS[0];
-                    const isStartActive = activeTab === startTab.id;
-                    return (
-                      <button
-                        ref={(el) => {
-                          tabRefs.current[startTab.id] = el;
-                        }}
-                        id={`tab-${startTab.id}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={isStartActive}
-                        aria-controls={`panel-${startTab.id}`}
-                        aria-label={startTab.label}
-                        title={startTab.label}
-                        tabIndex={isStartActive ? 0 : -1}
-                        data-active={isStartActive ? "true" : undefined}
-                        onClick={() => setTab(startTab.id)}
-                        onKeyDown={(event) => handleTabKeyDown(event, 0)}
-                        className="tab-trigger relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
-                      >
-                        <OrbitIcon
-                          className={`h-[18px] w-[18px] ${isStartActive ? "text-primary" : ""}`}
-                        />
-                      </button>
-                    );
-                  })()}
-
-                  <div className="no-scrollbar flex min-w-0 flex-1 items-center justify-around gap-0.5 overflow-x-auto sm:justify-center sm:gap-1 sm:overflow-visible">
-                    {TABS.slice(1).map((item, idx) => {
-                      const isActive = activeTab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          ref={(el) => {
-                            tabRefs.current[item.id] = el;
-                          }}
-                          id={`tab-${item.id}`}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          aria-controls={`panel-${item.id}`}
-                          tabIndex={isActive ? 0 : -1}
-                          data-active={isActive ? "true" : undefined}
-                          onClick={() => setTab(item.id)}
-                          onKeyDown={(event) => handleTabKeyDown(event, idx + 1)}
-                          className="tab-trigger flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium whitespace-nowrap sm:min-h-9 sm:px-4 sm:text-sm"
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center pr-1">
-                  <ThemeToggle />
-                </div>
-              </div>
-            </div>
+          <main id="main-content" tabIndex={-1} className="min-w-0 scroll-mt-4 focus:outline-none">
+            <TabNavigation activeTab={activeTab} onSelectTab={setTab} />
 
             <div className="print:hidden">
               {activeTab === "start" && (

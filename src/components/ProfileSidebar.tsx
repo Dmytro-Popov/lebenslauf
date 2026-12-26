@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon, ExternalArrowIcon, MailIcon, PrinterIcon } from "@/components/Icons";
 import { PortraitModal } from "@/components/PortraitModal";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { PROFILE } from "@/data/portfolio";
 
 interface ProfileSidebarProps {
@@ -145,7 +146,7 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
         </span>
       </div>
 
-      <div className="no-print mt-6 border-t border-border pt-4">
+      <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
         <button
           type="button"
           onClick={() => window.print()}
@@ -154,6 +155,7 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
           <PrinterIcon className="h-3.5 w-3.5 text-primary" />
           <span>PDF drucken</span>
         </button>
+        <ThemeToggle />
       </div>
 
       <PortraitModal

@@ -1,11 +1,17 @@
 export type TabId = "start" | "ueber" | "projekte" | "werdegang" | "skills";
 
-export const TABS: readonly { id: TabId; label: string; iconOnly?: boolean }[] = [
-  { id: "start", label: "3D Skill-Sphäre", iconOnly: true },
-  { id: "ueber", label: "Über mich" },
-  { id: "projekte", label: "Projekte" },
-  { id: "werdegang", label: "Werdegang" },
-  { id: "skills", label: "Skills" },
+export interface TabDefinition {
+  id: TabId;
+  label: string;
+  mobileLabel: string;
+}
+
+export const TABS: readonly TabDefinition[] = [
+  { id: "start", label: "Start", mobileLabel: "Start" },
+  { id: "ueber", label: "Über mich", mobileLabel: "Über" },
+  { id: "projekte", label: "Projekte", mobileLabel: "Projekte" },
+  { id: "werdegang", label: "Werdegang", mobileLabel: "Werdegang" },
+  { id: "skills", label: "Skills", mobileLabel: "Skills" },
 ] as const;
 
 export const PROFILE = {

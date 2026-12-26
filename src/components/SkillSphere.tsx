@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CloseIcon } from "@/components/Icons";
 import type { TabId } from "@/data/portfolio";
 
 const SKILL_PROOF: Record<string, { detail: string; href: string; tab: TabId; label: string }> = {
@@ -439,18 +440,7 @@ export function SkillSphere({
               title="Zurücksetzen"
               className="relative ml-0.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors before:absolute before:-inset-2 before:content-[''] hover:bg-foreground/10 hover:text-foreground"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-3 w-3"
-              >
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
+              <CloseIcon className="h-3 w-3" />
             </button>
           </span>
         ) : (

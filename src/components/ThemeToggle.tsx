@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MoonIcon, SunIcon } from "@/components/Icons";
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(true);
@@ -21,63 +22,20 @@ export function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label="Dunkles Design"
-      title={isDark ? "Helles Design aktivieren" : "Dunkles Design aktivieren"}
+      aria-label="Farbschema wechseln"
+      title={isDark ? "Zu hellem Design wechseln" : "Zu dunklem Design wechseln"}
       onClick={toggle}
-      className="theme-switch theme-track relative flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-1 before:absolute before:-inset-2 before:content-['']"
+      className="theme-switch theme-track relative inline-grid h-8 w-[64px] shrink-0 cursor-pointer grid-cols-2 items-center rounded-full p-1 before:absolute before:-inset-1.5 before:content-['']"
     >
-      <svg
+      <span
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="theme-icon-sun pointer-events-none absolute left-1.5 h-3 w-3 text-primary-foreground transition-[opacity,transform] duration-200 motion-reduce:transition-none"
-      >
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="theme-icon-moon pointer-events-none absolute right-1.5 h-3 w-3 text-muted-foreground transition-[opacity,transform] duration-200 motion-reduce:transition-none"
-      >
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      </svg>
-
-      <span className="theme-knob relative z-10 flex h-5 w-5 items-center justify-center rounded-full">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="theme-glyph-moon h-2.5 w-2.5"
-        >
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="theme-glyph-sun h-3 w-3"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
+        className="theme-thumb pointer-events-none absolute top-1 left-1 h-6 w-7 rounded-full"
+      />
+      <span className="theme-slot-sun relative z-10 flex items-center justify-center">
+        <SunIcon weight={isDark ? "regular" : "duotone"} className="h-3.5 w-3.5" />
+      </span>
+      <span className="theme-slot-moon relative z-10 flex items-center justify-center">
+        <MoonIcon weight={isDark ? "duotone" : "regular"} className="h-3.5 w-3.5" />
       </span>
     </button>
   );
