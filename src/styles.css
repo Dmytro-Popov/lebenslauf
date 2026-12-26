@@ -42,6 +42,7 @@
   --radius: 1.25rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-modal: cubic-bezier(0.22, 1, 0.36, 1);
   --background: oklch(0.935 0.007 260);
   --foreground: oklch(0.21 0.02 262);
   --card: oklch(0.955 0.006 260);
@@ -98,6 +99,7 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    scrollbar-gutter: stable;
   }
 
   html.lenis,
@@ -196,31 +198,68 @@
   }
 
   .portrait-backdrop {
-    animation: portrait-fade-in 180ms var(--ease-out) both;
+    opacity: 0;
+    transition: opacity 320ms var(--ease-modal);
+  }
+
+  .portrait-backdrop[data-state="open"] {
+    opacity: 1;
+  }
+
+  .portrait-backdrop[data-state="closing"] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms var(--ease-modal);
   }
 
   .portrait-dialog {
-    animation: portrait-pop-in 220ms var(--ease-out) both;
+    opacity: 0;
+    transform-origin: center center;
+    will-change: transform, opacity;
   }
 
-  @keyframes portrait-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .portrait-dialog[data-state="open"] {
+    transition:
+      transform 400ms var(--ease-modal),
+      opacity 280ms var(--ease-modal);
   }
 
-  @keyframes portrait-pop-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+  .portrait-dialog[data-state="closing"] {
+    transition:
+      transform 300ms var(--ease-modal),
+      opacity 240ms var(--ease-modal);
+  }
+
+  .portrait-meta {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+    transition:
+      opacity 130ms var(--ease-out),
+      transform 130ms var(--ease-out);
+  }
+
+  .portrait-close-btn {
+    transition:
+      opacity 130ms var(--ease-out),
+      transform 130ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+
+  .portrait-dialog[data-state="open"] .portrait-meta {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 220ms var(--ease-out) 140ms,
+      transform 240ms var(--ease-out) 140ms;
+  }
+
+  .portrait-dialog[data-state="open"] .portrait-close-btn {
+    transition:
+      opacity 220ms var(--ease-out) 140ms,
+      transform 240ms var(--ease-out) 140ms,
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
   }
 
   .status-card {
@@ -857,8 +896,29 @@
   }
 
   .portrait-backdrop,
-  .portrait-dialog {
-    animation: none !important;
+  .portrait-backdrop[data-state="closing"] {
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .portrait-dialog,
+  .portrait-dialog[data-state="open"],
+  .portrait-dialog[data-state="closing"] {
+    transform: none !important;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .portrait-meta,
+  .portrait-dialog[data-state="open"] .portrait-meta {
+    transform: none !important;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .portrait-close-btn,
+  .portrait-dialog[data-state="open"] .portrait-close-btn {
+    transition:
+      opacity 160ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
   }
 
   @keyframes card-enter-reduced {
