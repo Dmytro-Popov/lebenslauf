@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { IconWeight } from "@phosphor-icons/react";
 import { BriefcaseIcon, CodeIcon, OrbitIcon, ProjectsIcon, UserIcon } from "@/components/Icons";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TABS, type TabId } from "@/data/portfolio";
 import { scrollToElement } from "@/lib/smooth-scroll";
 
@@ -184,53 +185,63 @@ export function TabNavigation({ activeTab, onSelectTab }: TabNavigationProps) {
 
   return (
     <>
-      <div data-intro-chrome="true" className="no-print intro-tabbar mb-5 hidden lg:block">
-        <div
-          ref={desktopListRef}
-          role="tablist"
-          aria-label="Bereiche"
-          data-pill-ready={desktopPill.ready ? "true" : undefined}
-          className="tab-bar relative flex items-center justify-center gap-1 rounded-full p-1.5"
-        >
-          <span
-            aria-hidden="true"
-            className="tab-pill"
-            data-animate={desktopPill.animate ? "true" : undefined}
-            style={{
-              transform: `translate3d(${desktopPill.left}px, ${desktopPill.top}px, 0)`,
-              width: `${desktopPill.width}px`,
-              height: `${desktopPill.height}px`,
-              opacity: desktopPill.ready ? 1 : 0,
-            }}
-          />
-          {TABS.map((item, idx) => {
-            const isActive = activeTab === item.id;
-            const Icon = TAB_ICONS[item.id];
-            return (
-              <button
-                key={item.id}
-                ref={(el) => {
-                  desktopRefs.current[item.id] = el;
-                }}
-                id={`tab-${item.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`panel-${item.id}`}
-                tabIndex={isActive ? 0 : -1}
-                data-active={isActive ? "true" : undefined}
-                onClick={() => onSelectTab(item.id)}
-                onKeyDown={(event) => handleKeyDown(event, idx, "desktop")}
-                className="tab-trigger relative z-10 inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap"
-              >
-                <Icon
-                  weight={isActive ? "duotone" : "regular"}
-                  className={isActive ? "h-4 w-4 shrink-0 text-primary" : "h-4 w-4 shrink-0"}
-                />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+      <div data-intro-chrome="true" className="no-print intro-tabbar mb-6 hidden lg:block">
+        <div className="tab-bar mx-auto flex items-center justify-between gap-2 rounded-full px-2.5 py-2.5 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:px-3.5">
+          <span aria-hidden="true" className="hidden xl:block" />
+          <div
+            ref={desktopListRef}
+            role="tablist"
+            aria-label="Bereiche"
+            data-pill-ready={desktopPill.ready ? "true" : undefined}
+            className="tab-bar-track relative inline-flex shrink-0 items-center justify-center gap-0.5 xl:gap-1.5 2xl:gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              className="tab-pill"
+              data-animate={desktopPill.animate ? "true" : undefined}
+              style={{
+                transform: `translate3d(${desktopPill.left}px, ${desktopPill.top}px, 0)`,
+                width: `${desktopPill.width}px`,
+                height: `${desktopPill.height}px`,
+                opacity: desktopPill.ready ? 1 : 0,
+              }}
+            />
+            {TABS.map((item, idx) => {
+              const isActive = activeTab === item.id;
+              const Icon = TAB_ICONS[item.id];
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    desktopRefs.current[item.id] = el;
+                  }}
+                  id={`tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`panel-${item.id}`}
+                  tabIndex={isActive ? 0 : -1}
+                  data-active={isActive ? "true" : undefined}
+                  onClick={() => onSelectTab(item.id)}
+                  onKeyDown={(event) => handleKeyDown(event, idx, "desktop")}
+                  className="tab-trigger relative z-10 inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-medium whitespace-nowrap xl:gap-2 xl:px-3.5 xl:text-sm 2xl:px-4.5"
+                >
+                  <Icon
+                    weight={isActive ? "duotone" : "regular"}
+                    className={
+                      isActive
+                        ? "h-3.5 w-3.5 shrink-0 text-primary xl:h-4 xl:w-4"
+                        : "h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4"
+                    }
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="tab-bar-actions flex shrink-0 items-center justify-end">
+            <ThemeToggle />
+          </div>
         </div>
       </div>
 
