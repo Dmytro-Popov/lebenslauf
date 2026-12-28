@@ -406,6 +406,7 @@
   }
 
   .tab-bar {
+    width: 100%;
     background: color-mix(in oklch, var(--surface-recessed) 78%, var(--card));
     backdrop-filter: blur(18px) saturate(145%);
     border: 1px solid var(--border);
@@ -473,7 +474,7 @@
     color: var(--foreground);
   }
 
-  .tab-bar:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
+  .tab-bar-track:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
     border-color: var(--edge-highlight);
     background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
     box-shadow:
@@ -482,7 +483,7 @@
       inset 0 1px 0 var(--edge-highlight);
   }
 
-  .dark .tab-bar:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
+  .dark .tab-bar-track:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
     background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
     border-color: oklch(1 0 0 / 11%);
     box-shadow:
@@ -781,7 +782,20 @@
 
   html[data-intro="pending"] .intro-tabbar,
   html[data-intro="assembling"] .intro-tabbar {
-    transform: translate3d(0, -12px, 0);
+    transform: translate3d(0, -8px, 0) scale(0.96);
+  }
+
+  html[data-intro="pending"] .intro-tabbar .tab-bar,
+  html[data-intro="assembling"] .intro-tabbar .tab-bar {
+    width: 168px;
+    overflow: hidden;
+  }
+
+  html[data-intro="pending"] .intro-tabbar .tab-bar-track,
+  html[data-intro="assembling"] .intro-tabbar .tab-bar-track {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.97);
   }
 
   html[data-intro="pending"] .intro-readout,
@@ -799,10 +813,26 @@
 
   html[data-intro="moving"] .intro-tabbar {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
     transition:
-      opacity 1080ms var(--ease-out) 0ms,
-      transform 1180ms var(--ease-out) 0ms;
+      opacity 280ms var(--ease-modal) 0ms,
+      transform 420ms var(--ease-modal) 0ms;
+  }
+
+  html[data-intro="moving"] .intro-tabbar .tab-bar {
+    width: 100%;
+    overflow: hidden;
+    transition: width 1050ms var(--ease-modal) 120ms;
+  }
+
+  html[data-intro="moving"] .intro-tabbar .tab-bar-track {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    transition:
+      opacity 480ms var(--ease-out) 420ms,
+      filter 480ms var(--ease-out) 420ms,
+      transform 520ms var(--ease-out) 420ms;
   }
 
   html[data-intro="moving"] .intro-readout {
@@ -814,13 +844,36 @@
   }
 
   html[data-intro="skipping"] .intro-sidebar,
-  html[data-intro="skipping"] .intro-tabbar,
   html[data-intro="skipping"] .intro-readout {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
       opacity 240ms var(--ease-out),
       transform 240ms var(--ease-out);
+  }
+
+  html[data-intro="skipping"] .intro-tabbar {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 240ms var(--ease-out);
+  }
+
+  html[data-intro="skipping"] .intro-tabbar .tab-bar {
+    width: 100%;
+    overflow: hidden;
+    transition: width 240ms var(--ease-out);
+  }
+
+  html[data-intro="skipping"] .intro-tabbar .tab-bar-track {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    transition:
+      opacity 220ms var(--ease-out),
+      filter 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
   }
 
   @keyframes skill-mark-flash {
@@ -951,6 +1004,18 @@
     transform: none !important;
     transition: none !important;
     pointer-events: auto !important;
+  }
+
+  .intro-tabbar .tab-bar {
+    width: 100% !important;
+    transition: none !important;
+  }
+
+  .intro-tabbar .tab-bar-track {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   .portrait-backdrop,
