@@ -152,6 +152,7 @@ export class SphereScene {
     const accentColor = themeColor("--primary", "#fa6e3e");
     this.particles.setColors(dotColor, accentColor);
     this.skills.setColors(dotColor, accentColor);
+    this.renderer.render(this.scene, this.cameraController.camera);
   }
 
   private resize(): void {
