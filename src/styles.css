@@ -675,6 +675,19 @@
       border-color 180ms var(--ease-out);
   }
 
+  .tab-bar .theme-track {
+    border-color: color-mix(in oklch, var(--foreground) 12%, var(--border));
+    background: color-mix(in oklch, var(--surface-recessed) 82%, var(--background));
+  }
+
+  .dark .tab-bar .theme-track {
+    border-color: oklch(1 0 0 / 12%);
+    background: color-mix(in oklch, var(--background) 65%, var(--surface-recessed));
+    box-shadow:
+      inset 2px 3px 6px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      0 1px 0 oklch(1 0 0 / 7%);
+  }
+
   .theme-thumb {
     transform: translateX(0);
     background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
@@ -792,7 +805,9 @@
   }
 
   html[data-intro="pending"] .intro-tabbar .tab-bar-track,
-  html[data-intro="assembling"] .intro-tabbar .tab-bar-track {
+  html[data-intro="assembling"] .intro-tabbar .tab-bar-track,
+  html[data-intro="pending"] .intro-tabbar .tab-bar-actions,
+  html[data-intro="assembling"] .intro-tabbar .tab-bar-actions {
     opacity: 0;
     filter: blur(2px);
     transform: scale(0.97);
@@ -825,7 +840,8 @@
     transition: width 1050ms var(--ease-modal) 120ms;
   }
 
-  html[data-intro="moving"] .intro-tabbar .tab-bar-track {
+  html[data-intro="moving"] .intro-tabbar .tab-bar-track,
+  html[data-intro="moving"] .intro-tabbar .tab-bar-actions {
     opacity: 1;
     filter: blur(0);
     transform: scale(1);
@@ -866,7 +882,8 @@
     transition: width 240ms var(--ease-out);
   }
 
-  html[data-intro="skipping"] .intro-tabbar .tab-bar-track {
+  html[data-intro="skipping"] .intro-tabbar .tab-bar-track,
+  html[data-intro="skipping"] .intro-tabbar .tab-bar-actions {
     opacity: 1;
     filter: blur(0);
     transform: scale(1);
@@ -1011,7 +1028,8 @@
     transition: none !important;
   }
 
-  .intro-tabbar .tab-bar-track {
+  .intro-tabbar .tab-bar-track,
+  .intro-tabbar .tab-bar-actions {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;

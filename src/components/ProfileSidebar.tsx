@@ -155,7 +155,9 @@ export function ProfileSidebar({ className = "" }: ProfileSidebarProps) {
           <PrinterIcon className="h-3.5 w-3.5 text-primary" />
           <span>PDF drucken</span>
         </button>
-        <ThemeToggle />
+        <div className="lg:hidden">
+          <ThemeToggle />
+        </div>
       </div>
 
       <PortraitModal
