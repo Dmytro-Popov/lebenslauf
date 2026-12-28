@@ -344,7 +344,7 @@ export function SkillSphere({
                   }}
                   className={`cursor-pointer rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-primary-surface text-primary-foreground"
                       : "tag-chip text-foreground/90"
                   }`}
                 >
@@ -392,7 +392,7 @@ export function SkillSphere({
                   }}
                   className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-primary-surface text-primary-foreground"
                       : "tag-chip text-foreground/90"
                   }`}
                 >

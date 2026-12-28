@@ -104,24 +104,22 @@ function AboutContent() {
         </aside>
       </div>
 
-      <article
-        className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
-        style={staggerStyle(2)}
-      >
-        <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
-          Schwerpunkte &amp; Arbeitsweise
-        </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {WORKFLOW_ITEMS.map((item) => (
-            <div key={item.title} className="tag-chip rounded-xl p-4">
-              <h3 className="text-sm font-semibold tracking-tight text-foreground">{item.title}</h3>
-              <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                {item.description}
-              </p>
-            </div>
+      <div className="surface-raised reveal-card rounded-2xl p-5 sm:p-6" style={staggerStyle(2)}>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Zertifikate</h2>
+        <ul className="mt-4 divide-y divide-border">
+          {CERTIFICATES.map((cert) => (
+            <li
+              key={cert.title}
+              className="flex items-baseline justify-between gap-4 py-2.5 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0"
+            >
+              <span>{cert.title}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                {cert.date}
+              </span>
+            </li>
           ))}
-        </div>
-      </article>
+        </ul>
+      </div>
     </>
   );
 }
@@ -375,28 +373,6 @@ function Index() {
                     style={staggerStyle(2)}
                   >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                      Zertifikate
-                    </h2>
-                    <ul className="mt-4 divide-y divide-border">
-                      {CERTIFICATES.map((cert) => (
-                        <li
-                          key={cert.title}
-                          className="flex items-baseline justify-between gap-4 py-2.5 text-sm leading-relaxed text-foreground/90 first:pt-0 last:pb-0"
-                        >
-                          <span>{cert.title}</span>
-                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                            {cert.date}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div
-                    className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
-                    style={staggerStyle(3)}
-                  >
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Weiterer Werdegang
                     </h2>
                     <div className="mt-4 divide-y divide-border">
@@ -459,9 +435,30 @@ function Index() {
                     ))}
                   </div>
 
+                  <article
+                    className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
+                    style={staggerStyle(Object.keys(SKILLS).length)}
+                  >
+                    <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
+                      Schwerpunkte &amp; Arbeitsweise
+                    </h2>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {WORKFLOW_ITEMS.map((item) => (
+                        <div key={item.title} className="tag-chip rounded-xl p-4">
+                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                            {item.title}
+                          </h3>
+                          <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                            {item.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+
                   <div
                     className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
-                    style={staggerStyle(Object.keys(SKILLS).length)}
+                    style={staggerStyle(Object.keys(SKILLS).length + 1)}
                   >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Sprachen
