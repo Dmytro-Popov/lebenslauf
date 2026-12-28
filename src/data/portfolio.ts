@@ -127,7 +127,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     id: "event-scheduler",
     title: "Event Scheduler",
-    meta: "Teamprojekt · React, TypeScript & REST-API",
+    meta: "Teamprojekt (3 Personen) · React, TypeScript & REST-API",
     role: "Authentifizierung & TypeScript-Migration",
     description:
       "Responsive Event-Web-App mit Kalender- und Kartenansicht, Benutzerauthentifizierung (Registrierung & Login) sowie Verwaltung von Veranstaltungen über eine Node.js-REST-API.",
@@ -147,7 +147,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     id: "poke-arena-battle",
     title: "Poké Arena Battle",
-    meta: "Teamprojekt · JavaScript & REST-API",
+    meta: "Teamprojekt (3 Personen) · JavaScript & REST-API",
     description:
       "Interaktive Web-App für rundenbasierte Pokémon-Kämpfe mit Teamauswahl, Rangliste und Anbindung an eine externe REST-API.",
     tags: ["JavaScript (ES6+)", "REST-API", "HTML5", "CSS3", "Responsive Webdesign"],
