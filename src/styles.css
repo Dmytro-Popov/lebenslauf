@@ -22,6 +22,7 @@
   --color-surface-recessed: var(--surface-recessed);
   --color-primary: var(--primary);
   --color-primary-highlight: var(--primary-highlight);
+  --color-primary-surface: var(--primary-surface);
   --color-primary-foreground: var(--primary-foreground);
   --color-status-available: var(--status-available);
   --color-secondary: var(--secondary);
@@ -52,10 +53,12 @@
   --secondary-foreground: oklch(0.23 0.02 262);
   --muted: oklch(0.892 0.009 260);
   --muted-foreground: oklch(0.41 0.022 260);
-  --primary: oklch(0.49 0.195 34);
-  --primary-highlight: oklch(0.53 0.195 36);
-  --primary-foreground: oklch(0.99 0.003 45);
-  --primary-glow: oklch(0.49 0.195 34 / 28%);
+  --primary: oklch(0.54 0.175 46);
+  --primary-highlight: oklch(0.61 0.185 48);
+  --primary-surface: oklch(0.67 0.19 42);
+  --primary-surface-highlight: oklch(0.75 0.165 48);
+  --primary-foreground: oklch(0.18 0.02 42);
+  --primary-glow: oklch(0.67 0.19 42 / 34%);
   --status-available: oklch(0.45 0.095 166);
   --status-available-glow: oklch(0.45 0.095 166 / 26%);
   --accent: oklch(0.905 0.008 260);
@@ -81,6 +84,8 @@
   --muted-foreground: oklch(0.69 0.016 260);
   --primary: oklch(0.685 0.195 36);
   --primary-highlight: oklch(0.765 0.155 43);
+  --primary-surface: var(--primary);
+  --primary-surface-highlight: var(--primary-highlight);
   --primary-foreground: oklch(0.15 0.018 36);
   --primary-glow: oklch(0.685 0.195 36 / 38%);
   --status-available: oklch(0.73 0.105 166);
@@ -312,7 +317,11 @@
   }
 
   .btn-accent {
-    background: linear-gradient(135deg, var(--primary-highlight) 0%, var(--primary) 65%);
+    background: linear-gradient(
+      135deg,
+      var(--primary-surface-highlight) 0%,
+      var(--primary-surface) 65%
+    );
     color: var(--primary-foreground);
     border: 1px solid oklch(1 0 0 / 22%);
     box-shadow:
@@ -345,7 +354,11 @@
   }
 
   .split-accent-group {
-    background: linear-gradient(135deg, var(--primary-highlight) 0%, var(--primary) 65%);
+    background: linear-gradient(
+      135deg,
+      var(--primary-surface-highlight) 0%,
+      var(--primary-surface) 65%
+    );
     color: var(--primary-foreground);
     border: 1px solid oklch(1 0 0 / 22%);
     box-shadow:
@@ -393,13 +406,13 @@
   }
 
   .tab-bar {
-    background: color-mix(in oklch, var(--card) 78%, transparent);
+    background: color-mix(in oklch, var(--surface-recessed) 78%, var(--card));
     backdrop-filter: blur(18px) saturate(145%);
     border: 1px solid var(--border);
     box-shadow:
-      8px 10px 24px color-mix(in oklch, var(--shadow-dark) 62%, transparent),
-      -4px -4px 14px color-mix(in oklch, var(--shadow-light) 65%, transparent),
-      inset 0 1px 0 var(--edge-highlight);
+      inset 2px 3px 8px color-mix(in oklch, var(--shadow-dark) 56%, transparent),
+      inset -2px -2px 6px color-mix(in oklch, var(--shadow-light) 48%, transparent),
+      0 8px 22px color-mix(in oklch, var(--shadow-dark) 36%, transparent);
   }
 
   .tab-pill {
@@ -409,12 +422,22 @@
     z-index: 0;
     pointer-events: none;
     border-radius: 9999px;
-    background: color-mix(in oklch, var(--primary) 16%, var(--card));
-    border: 1px solid color-mix(in oklch, var(--primary) 36%, var(--border));
+    border: 1px solid var(--edge-highlight);
+    background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
     box-shadow:
-      inset 0 1px 0 var(--edge-highlight),
-      0 2px 8px color-mix(in oklch, var(--shadow-dark) 26%, transparent);
+      0 4px 12px color-mix(in oklch, var(--shadow-dark) 52%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 78%, transparent),
+      inset 0 1px 0 var(--edge-highlight);
     will-change: transform, width;
+  }
+
+  .dark .tab-pill {
+    background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
+    border-color: oklch(1 0 0 / 11%);
+    box-shadow:
+      0 6px 14px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 55%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
   .tab-pill[data-animate="true"] {
@@ -451,11 +474,21 @@
   }
 
   .tab-bar:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
-    background: color-mix(in oklch, var(--primary) 16%, var(--card));
-    border-color: color-mix(in oklch, var(--primary) 36%, var(--border));
+    border-color: var(--edge-highlight);
+    background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
     box-shadow:
-      inset 0 1px 0 var(--edge-highlight),
-      0 2px 8px color-mix(in oklch, var(--shadow-dark) 26%, transparent);
+      0 4px 12px color-mix(in oklch, var(--shadow-dark) 52%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 78%, transparent),
+      inset 0 1px 0 var(--edge-highlight);
+  }
+
+  .dark .tab-bar:not([data-pill-ready="true"]) .tab-trigger[data-active="true"] {
+    background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
+    border-color: oklch(1 0 0 / 11%);
+    box-shadow:
+      0 6px 14px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 55%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
   .mobile-dock {
@@ -475,10 +508,22 @@
     z-index: 0;
     pointer-events: none;
     border-radius: 0.75rem;
-    background: color-mix(in oklch, var(--primary) 16%, var(--card));
-    border: 1px solid color-mix(in oklch, var(--primary) 36%, var(--border));
-    box-shadow: inset 0 1px 0 var(--edge-highlight);
+    border: 1px solid var(--edge-highlight);
+    background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
+    box-shadow:
+      0 4px 12px color-mix(in oklch, var(--shadow-dark) 52%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 78%, transparent),
+      inset 0 1px 0 var(--edge-highlight);
     will-change: transform, width;
+  }
+
+  .dark .mobile-dock-pill {
+    background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
+    border-color: oklch(1 0 0 / 11%);
+    box-shadow:
+      0 6px 14px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 55%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
   .mobile-dock-pill[data-animate="true"] {
@@ -508,9 +553,21 @@
   }
 
   .mobile-dock:not([data-pill-ready="true"]) .mobile-dock-trigger[data-active="true"] {
-    background: color-mix(in oklch, var(--primary) 16%, var(--card));
-    border-color: color-mix(in oklch, var(--primary) 36%, var(--border));
-    box-shadow: inset 0 1px 0 var(--edge-highlight);
+    border-color: var(--edge-highlight);
+    background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
+    box-shadow:
+      0 4px 12px color-mix(in oklch, var(--shadow-dark) 52%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 78%, transparent),
+      inset 0 1px 0 var(--edge-highlight);
+  }
+
+  .dark .mobile-dock:not([data-pill-ready="true"]) .mobile-dock-trigger[data-active="true"] {
+    background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
+    border-color: oklch(1 0 0 / 11%);
+    box-shadow:
+      0 6px 14px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      -2px -2px 8px color-mix(in oklch, var(--shadow-light) 55%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
   .tab-panel {
@@ -619,14 +676,10 @@
 
   .theme-thumb {
     transform: translateX(0);
-    background: linear-gradient(
-      145deg,
-      var(--card) 0%,
-      color-mix(in oklch, var(--card) 92%, var(--background)) 100%
-    );
+    background: linear-gradient(145deg, oklch(0.985 0.004 260) 0%, var(--card) 100%);
     border: 1px solid var(--edge-highlight);
     box-shadow:
-      0 2px 6px color-mix(in oklch, var(--shadow-dark) 62%, transparent),
+      0 3px 8px color-mix(in oklch, var(--shadow-dark) 54%, transparent),
       inset 0 1px 0 var(--edge-highlight);
     transition:
       transform 200ms var(--ease-in-out),
@@ -635,7 +688,12 @@
   }
 
   .dark .theme-thumb {
-    transform: translateX(1.75rem);
+    transform: translateX(2.125rem);
+    background: linear-gradient(145deg, var(--accent) 0%, var(--card) 100%);
+    border-color: oklch(1 0 0 / 11%);
+    box-shadow:
+      0 4px 10px color-mix(in oklch, var(--shadow-dark) 82%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 12%);
   }
 
   .theme-slot-sun {
