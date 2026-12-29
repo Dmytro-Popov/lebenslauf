@@ -1,7 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CareerList } from "@/components/CareerList";
-import { ExternalArrowIcon } from "@/components/Icons";
+import { GithubIcon } from "@/components/Icons";
 import { PrintResume } from "@/components/PrintResume";
 import { ProfileSidebar } from "@/components/ProfileSidebar";
 import { ProjectCard } from "@/components/ProjectCard";
@@ -20,7 +20,6 @@ import {
   MORE_PROJECTS,
   PREVIOUS_CAREER,
   SKILLS,
-  WORKFLOW_ITEMS,
   type TabId,
 } from "@/data/portfolio";
 
@@ -39,21 +38,22 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Dmytro Popov – Junior Full-Stack- & Webentwickler | Fachinformatiker AE (IHK)",
+        title:
+          "Dmytro Popov – Junior Full-Stack- & Frontend-Entwickler | Fachinformatiker AE (IHK)",
       },
       {
         name: "description",
         content:
-          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf Full-Stack- und Webentwicklung (React, TypeScript, Node.js, Express, LLM-APIs, MCP). Portfolio, Projekte, Skills und Kontakt.",
+          "Dmytro Popov aus Hamburg – Fachinformatiker für Anwendungsentwicklung (IHK) mit Fokus auf Full-Stack- und Frontend-Entwicklung (React, TypeScript, Node.js, Express, MongoDB, WordPress). Portfolio, Projekte, Skills und Kontakt.",
       },
       {
         property: "og:title",
-        content: "Dmytro Popov – Junior Full-Stack- & Webentwickler in Hamburg",
+        content: "Dmytro Popov – Junior Full-Stack- & Frontend-Entwickler in Hamburg",
       },
       {
         property: "og:description",
         content:
-          "Fachinformatiker für Anwendungsentwicklung (IHK) – React, TypeScript, Node.js, Express, LLM-APIs, MCP & WordPress.",
+          "Fachinformatiker für Anwendungsentwicklung (IHK) – React, TypeScript, Node.js, Express, MongoDB, MySQL & WordPress.",
       },
       { property: "og:type", content: "profile" },
       { property: "og:locale", content: "de_DE" },
@@ -280,7 +280,13 @@ function Index() {
                     >
                       Weitere Projekte
                     </h2>
-                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div
+                      className={
+                        MORE_PROJECTS.length > 1
+                          ? "mt-3 grid gap-4 sm:grid-cols-2"
+                          : "mt-3 grid gap-4"
+                      }
+                    >
                       {MORE_PROJECTS.map((project, index) => (
                         <article
                           key={project.id}
@@ -303,10 +309,10 @@ function Index() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   aria-label={`${project.title} auf GitHub ansehen (öffnet in neuem Tab)`}
-                                  title="Auf GitHub ansehen"
-                                  className="btn-tactile relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground before:absolute before:-inset-0.5 before:content-['']"
+                                  title="GitHub"
+                                  className="btn-tactile relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground before:absolute before:-inset-0.5 before:content-[''] hover:text-foreground"
                                 >
-                                  <ExternalArrowIcon className="arrow-diag-nudge h-4 w-4 text-primary" />
+                                  <GithubIcon className="h-4 w-4" />
                                 </a>
                               ) : (
                                 project.badge && (
@@ -368,14 +374,11 @@ function Index() {
                     style={staggerStyle(1)}
                   />
 
-                  <div
-                    className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
-                    style={staggerStyle(2)}
-                  >
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                  <div className="reveal-card space-y-3" style={staggerStyle(2)}>
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                       Weiterer Werdegang
                     </h2>
-                    <div className="mt-4 divide-y divide-border">
+                    <div className="surface-raised divide-y divide-border rounded-2xl p-5 sm:p-6">
                       {PREVIOUS_CAREER.map((item) => (
                         <div key={item.title + item.period} className="py-3.5 first:pt-0 last:pb-0">
                           <div className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -435,30 +438,9 @@ function Index() {
                     ))}
                   </div>
 
-                  <article
-                    className="surface-raised reveal-card rounded-2xl p-6 sm:p-7"
-                    style={staggerStyle(Object.keys(SKILLS).length)}
-                  >
-                    <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
-                      Schwerpunkte &amp; Arbeitsweise
-                    </h2>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                      {WORKFLOW_ITEMS.map((item) => (
-                        <div key={item.title} className="tag-chip rounded-xl p-4">
-                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
-                            {item.title}
-                          </h3>
-                          <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                            {item.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-
                   <div
                     className="surface-raised reveal-card rounded-2xl p-5 sm:p-6"
-                    style={staggerStyle(Object.keys(SKILLS).length + 1)}
+                    style={staggerStyle(Object.keys(SKILLS).length)}
                   >
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
                       Sprachen
