@@ -19,15 +19,15 @@ export const PROFILE = {
   avatar: "/avatar.jpg",
   portrait: "/portrait.jpg",
   avatarAlt: "Porträtfoto von Dmytro Popov",
-  tagline: "Junior Full-Stack- & Webentwickler",
+  tagline: "Junior Full-Stack- & Frontend-Entwickler",
   qualification: "Fachinformatiker für Anwendungsentwicklung (IHK)",
   location: "Hamburg, Deutschland",
-  bio: "Fachinformatiker für Anwendungsentwicklung (IHK) mit 10 Monaten Praxiserfahrung in der Webentwicklung sowie Fokus auf React, TypeScript, Node.js, Express und KI-Integration (LLM-APIs, MCP).",
+  bio: "Fachinformatiker für Anwendungsentwicklung (IHK) mit 10 Monaten Praxis in der Webentwicklung (Zeugnis: sehr gut) sowie aktueller Full-Stack-Weiterbildung in React, TypeScript, Node.js und Express.",
   highlights: [
     "React & TypeScript",
     "Node.js & Express",
     "Tailwind CSS",
-    "LLM-APIs & MCP",
+    "MongoDB & MySQL",
     "WordPress",
   ],
   status: "Ab sofort verfügbar",
@@ -38,41 +38,13 @@ export const PROFILE = {
 } as const;
 
 export const ABOUT_TEXT =
-  "Fachinformatiker für Anwendungsentwicklung (IHK) mit 10 Monaten Praxiserfahrung in der Webentwicklung sowie Spezialisierung auf modernes Full-Stack-Engineering (React, TypeScript, Node.js, Express) und KI-Integration (LLM-APIs, MCP). Verbindet solide Frontend- und WordPress-Praxis mit dem Aufbau eigener Full-Stack-Webanwendungen inklusive Unit-Tests und strukturierter Git-Workflows. Sucht eine Junior-Position in der Full-Stack- oder Frontend-Entwicklung im Raum Hamburg oder remote.";
+  "Als ausgebildeter Fachinformatiker für Anwendungsentwicklung (IHK) bringe ich 10 Monate praktische Erfahrung aus der Webentwicklung bei der ADence GmbH in Hamburg mit — von der WordPress-Umsetzung „from scratch“ bis zum direkten Austausch mit Projektbeteiligten und Kunden. Mit meiner anschließenden Weiterbildung an der WBS Coding School habe ich meinen Schwerpunkt gezielt auf moderne Full-Stack-Entwicklung mit React, TypeScript, Node.js, Express und MongoDB ausgebaut und in drei Teamprojekten praktisch umgesetzt. Ich arbeite strukturiert, nutze KI-Entwicklungstools gezielt im Alltag und suche ab sofort eine Junior-Position im Raum Hamburg oder remote.";
 
 export const DETAILS = [
   { label: "Verfügbarkeit", value: "Ab sofort" },
   { label: "Zielposition", value: "Junior Full-Stack / Frontend" },
   { label: "Standort", value: "Raum Hamburg oder Remote" },
   { label: "Abschluss", value: "Fachinformatiker AE (IHK, 01/2026)" },
-] as const;
-
-export interface WorkflowItem {
-  title: string;
-  description: string;
-}
-
-export const WORKFLOW_ITEMS: readonly WorkflowItem[] = [
-  {
-    title: "KI- & LLM-Integration",
-    description:
-      "Integration von LLM-APIs (OpenAI, Anthropic, Google Gemini), Model Context Protocol (MCP), strukturiertes Prompt Engineering und Agentic Workflows.",
-  },
-  {
-    title: "Frontend-Architektur & TypeScript",
-    description:
-      "Modulare Oberflächen mit React, TypeScript und Tailwind CSS — inklusive State Management, responsivem Webdesign und praxiserprobter WordPress-Umsetzung.",
-  },
-  {
-    title: "Backend, APIs & Datenbanken",
-    description:
-      "Entwicklung und Anbindung von REST-APIs mit Node.js und Express, Authentifizierung, Datenvalidierung sowie Datenmodellierung mit MySQL und MongoDB.",
-  },
-  {
-    title: "Qualität, Testing & Git-Workflows",
-    description:
-      "Typsicherer Code, Refactoring und Absicherung zentraler Logik durch Unit-Tests — kombiniert mit Branching, Pull Requests, CI/CD (GitHub Actions), Jira und Scrum.",
-  },
 ] as const;
 
 export interface ProjectRepoLink {
@@ -102,11 +74,22 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     id: "dkompass",
     title: "DKompass",
     printTitle: "DKompass – KI-gestützte Web-App für deutsche Bürokratie",
-    meta: "Teamprojekt (3 Personen) · 12/2026",
-    role: "Frontend & Backend-Integration",
+    meta: "WBS Coding School · Teamprojekt (3 Personen) · 12/2026",
+    role: "Interaktive Dienstekarte, Dashboard & Progress-API",
     description:
-      "KI-gestützte Web-App für deutsche Bürokratie mit interaktiven Dienstekarten, Lebensszenarien, persönlichem Fortschritts-Tracking und integriertem KI-Chat-Assistenten.",
-    tags: ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "MongoDB", "LLM-API"],
+      "KI-gestützte Web-App zur Orientierung in der deutschen Bürokratie mit interaktiver Dienstekarte, persönlichem Fortschritts-Dashboard und integriertem KI-Assistenten.",
+    tags: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "React Router",
+      "Framer Motion",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "JWT",
+      "REST-API",
+    ],
     href: "https://dkompass.netlify.app/",
     repos: [
       { label: "Frontend", href: "https://github.com/Dmytro-Popov/dkompass-frontend" },
@@ -117,40 +100,21 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       "Vorschau von DKompass – Startseite mit dem digitalen Begleiter Kompi und Navigation zu Dienstegraf und Leistungen",
     underTheHood: {
       points: [
-        "Konzeption und Umsetzung der modularen Frontend-Architektur mit React, TypeScript und Tailwind CSS (interaktive Dienstekarten, Lebensszenarien und persönliches Fortschritts-Tracking)",
-        "Integration eines KI-Chat-Assistenten über REST-APIs sowie Umsetzung von State Management und responsivem UI-Design",
-        "Mitarbeit an der Backend-Entwicklung mit Node.js, Express und MongoDB (API-Endpunkte, Datenvalidierung und Schnittstellenanbindung)",
-        "Zusammenarbeit im 3-köpfigen Entwicklerteam mit Git/GitHub (Branching, Pull Requests) sowie Absicherung zentraler Logik durch Unit-Tests",
-      ],
-    },
-  },
-  {
-    id: "event-scheduler",
-    title: "Event Scheduler",
-    meta: "Teamprojekt (3 Personen) · React, TypeScript & REST-API",
-    role: "Authentifizierung & TypeScript-Migration",
-    description:
-      "Responsive Event-Web-App mit Kalender- und Kartenansicht, Benutzerauthentifizierung (Registrierung & Login) sowie Verwaltung von Veranstaltungen über eine Node.js-REST-API.",
-    tags: ["React", "TypeScript", "React Router", "Tailwind CSS", "Vite", "REST-API"],
-    repos: [{ label: "GitHub", href: "https://github.com/Dmytro-Popov/event-scheduler" }],
-    image: "/projects/event-scheduler.png",
-    imageAlt:
-      "Vorschau von Event Scheduler – Startseite mit Event-Kalender sowie Navigation zu Upcoming Events, Map und Create New Event",
-    underTheHood: {
-      points: [
-        "Umsetzung von Registrierungs- und Login-Flow inkl. Formularvalidierung, Fehlerzuständen und Migration auf TypeScript",
-        "Client-seitiges Routing mit React Router sowie Anbindung an eine Node.js-REST-API für Authentifizierung und Event-Daten",
-        "Responsives UI mit Tailwind CSS, Vite und Teamarbeit über Git-Feature-Branches und Pull Requests",
+        "Entwicklung der interaktiven Dienstekarte (/map) mit animierten SVG-Verbindungen, Pan-&-Zoom-Steuerung (Ctrl+Scroll), zweistufiger Filterung, Desktop-Split-Screen sowie mobilem Bottom-Sheet mit Swipe-Geste",
+        "Aufbau des persönlichen Fortschritts-Dashboards (/dashboard) inkl. größenveränderbarem Split-Pane, Akkordeon-Sidebar, Status-Toggles und Map/Dashboard-Umschaltung",
+        "Umsetzung des MongoDB-Datenmodells und der Express-REST-Endpunkte für Nutzerfortschritte (in-progress-Status, Zeitstempel, /api/graph-Erweiterungen)",
+        "Migration der Dienstekarte von statischem JSON auf die Backend-API sowie Umstellung der Fortschritts-Persistenz von localStorage auf JWT-Authentifizierung",
       ],
     },
   },
   {
     id: "poke-arena-battle",
     title: "Poké Arena Battle",
-    meta: "Teamprojekt (3 Personen) · JavaScript & REST-API",
+    meta: "WBS Coding School · Teamprojekt (3 Personen) · 11/2026",
+    role: "Frontend-Setup, UI-Komponenten & Suche",
     description:
-      "Interaktive Web-App für rundenbasierte Pokémon-Kämpfe mit Teamauswahl, Rangliste und Anbindung an eine externe REST-API.",
-    tags: ["JavaScript (ES6+)", "REST-API", "HTML5", "CSS3", "Responsive Webdesign"],
+      "Interaktive Web-App für rundenbasierte Pokémon-Kämpfe mit Team-Roster, Suche, Authentifizierung, Rangliste und Anbindung an eine REST-API.",
+    tags: ["React", "TypeScript", "React Router", "Tailwind CSS", "Vite", "REST-API"],
     href: "https://poke-arena-battle.netlify.app/",
     repos: [{ label: "GitHub", href: "https://github.com/Dmytro-Popov/pokemon-battle-frontend" }],
     image: "/projects/poke-arena.png",
@@ -158,9 +122,38 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       "Vorschau von Poké Arena Battle – Retro-Kampfarena mit Teamauswahl, Start-Battle-Button und Rangliste",
     underTheHood: {
       points: [
-        "Asynchrones Laden von Pokémon-Daten und Statuswerten über eine externe REST-API mit Loading- und Fehlerhandling",
-        "Rundenbasierte Kampflogik, Teamauswahl und Rangliste mit klarem State Management in Vanilla JavaScript (ES6+)",
-        "Responsives Retro-UI mit HTML5 und CSS3 ohne externe Frontend-Frameworks",
+        "Initiales Projekt-Setup mit React, TypeScript, Vite und Tailwind CSS (globales Retro-Theme) sowie Aufbau der Ordner-, Layout- und Routing-Struktur (React Router)",
+        "Entwicklung zentraler UI-Komponenten: Hero-Section, typisierte Pokémon-Karten, Detail-Modal mit „Add to Roster“-Statusfeedback sowie Suche, Random- und Shuffle-Funktion",
+        "Umsetzung der Login-, Registrierungs- und Leaderboard-Seiten, der Header-Navigation sowie Integration von Battle-Soundeffekten",
+      ],
+    },
+  },
+  {
+    id: "event-scheduler",
+    title: "Event Scheduler",
+    meta: "WBS Coding School · Teamprojekt (3 Personen) · 10/2026",
+    role: "Auth-Seiten & Responsive Navigation",
+    description:
+      "Responsive Event-Web-App mit Kalender- und Kartenansicht, Benutzerauthentifizierung sowie Verwaltung von Veranstaltungen über eine REST-API.",
+    tags: [
+      "React",
+      "JavaScript (ES6+)",
+      "React Router",
+      "Tailwind CSS",
+      "daisyUI",
+      "Vite",
+      "Leaflet",
+      "REST-API",
+    ],
+    repos: [{ label: "GitHub", href: "https://github.com/Dmytro-Popov/event-scheduler" }],
+    image: "/projects/event-scheduler.png",
+    imageAlt:
+      "Vorschau von Event Scheduler – Startseite mit Event-Kalender sowie Navigation zu Upcoming Events, Map und Create New Event",
+    underTheHood: {
+      points: [
+        "Umsetzung und responsives Styling der Registrierungs- und Login-Seiten inkl. Formularstruktur, animiertem Hintergrund und mobiler Button-Anordnung",
+        "Entwicklung der mobilen Navigation (Burger-Menü), Navbar-Optimierungen sowie eines „Back-to-Top“-Buttons",
+        "Einrichtung von Leaflet (react-leaflet), globaler Tailwind-Basisstyles und konsistenter englischsprachiger UI-Texte",
       ],
     },
   },
@@ -177,15 +170,6 @@ export interface MoreProject {
 }
 
 export const MORE_PROJECTS: readonly MoreProject[] = [
-  {
-    id: "ai-chat-plugin",
-    title: "AI Chat Assistant",
-    meta: "IHK-Abschlussprojekt · WordPress-Plugin",
-    href: "https://github.com/Dmytro-Popov/wp-chatgpt-plugin",
-    description:
-      "WordPress-Plugin zur OpenAI-API-Integration per [ai_chat]-Shortcode — mit Admin-Einstellungen (Modell, Max Tokens, Temperatur, System-Prompt), serverseitigem AJAX-Proxy mit Nonce-Validierung, XSS-Escaping und responsivem Chat-Widget.",
-    tags: ["WordPress", "PHP", "JavaScript", "OpenAI API", "AJAX & Nonce"],
-  },
   {
     id: "lebenslauf",
     title: "Portfolio & Lebenslauf",
@@ -212,10 +196,10 @@ export const EXPERIENCE: readonly CareerEntry[] = [
     location: "Hamburg",
     period: "04/2025 – 01/2026",
     points: [
-      "Umsetzung und Pflege responsiver Kunden-Webseiten mit WordPress, Elementor und Gutenberg",
-      "Entwicklung individueller JavaScript-Snippets zur funktionalen Erweiterung von Themes und Plugins",
-      "Anpassung von Layouts, Komponenten und Styles nach Design- und Kundenanforderungen (HTML5, CSS3)",
-      "Strukturierte Fehleranalyse, Debugging und Optimierung bestehender Webseiten und Arbeitsabläufe",
+      "Konzeption und ganzheitliche Umsetzung von 2 internen Unternehmens-Websites „from scratch“ (Planung bis Go-Live) im 3-köpfigen Team mit WordPress und Elementor",
+      "Laufende Pflege, Layout-Anpassung und technische Optimierung von rund 10 bestehenden WordPress-Websites unter Berücksichtigung von UI/UX-Prinzipien und Plugin-Integrationen",
+      "Entwicklung individueller interaktiver Seitenelemente (z. B. Akkordeons und benutzerdefinierte Komponenten) mit JavaScript, HTML5 und CSS3",
+      "Strukturierte Umsetzung von Anforderungen, Fehleranalyse sowie regelmäßiger Austausch mit internen Projektbeteiligten und Kunden inkl. Fortschrittsdokumentation (Zeugnis: „sehr gut“)",
     ],
   },
 ] as const;
@@ -227,9 +211,18 @@ export const EDUCATION: readonly CareerEntry[] = [
     location: "Online",
     period: "08/2026 – 12/2026",
     points: [
-      "Praxisorientierte Full-Stack-Entwicklung mit TypeScript, React, Node.js, Express und MongoDB inklusive REST-APIs und Authentifizierung",
-      "Integration von LLM-APIs (OpenAI, Anthropic, Google Gemini), Prompt Engineering, Model Context Protocol (MCP) und automatisierten Workflows",
-      "Qualitätssicherung durch typsicheren Code, Refactoring, Unit-Tests sowie Git-Workflows und CI/CD-Grundlagen",
+      "Praxisorientierte Full-Stack-Entwicklung mit TypeScript, React, Tailwind CSS, Node.js, Express und MongoDB inkl. REST-APIs und JWT-Authentifizierung",
+      "Umsetzung von drei agilen Teamprojekten (DKompass, Poké Arena Battle, Event Scheduler) mit Git/GitHub-Workflows, Pull Requests und Code-Reviews",
+      "Prompt Engineering, KI-gestützte Entwicklung sowie Grundlagen in LLM-Integration und Model Context Protocol (MCP)",
+    ],
+  },
+  {
+    role: "Bewerbungsphase & eigenständige fachliche Vertiefung",
+    company: "Selbststudium · Moderne Webentwicklung",
+    location: "Hamburg",
+    period: "02/2026 – 07/2026",
+    points: [
+      "Aktive Bewerbungsphase nach dem IHK-Abschluss sowie gezielte Weiterentwicklung in JavaScript (ES6+), TypeScript und React als Vorbereitung auf die anschließende Full-Stack-Weiterbildung",
     ],
   },
   {
@@ -291,24 +284,20 @@ export const PREVIOUS_CAREER: readonly PreviousCareerEntry[] = [
 
 export const SKILLS: Readonly<Record<string, readonly string[]>> = {
   "Sprachen & Web": ["JavaScript (ES6+)", "TypeScript", "HTML5", "CSS3", "SQL"],
-  Frontend: ["React", "Tailwind CSS", "Responsive Webdesign", "State Management"],
-  "Backend & APIs": ["Node.js", "Express", "REST-APIs", "Authentifizierung & Datenvalidierung"],
-  Datenbanken: ["MySQL", "MongoDB"],
-  "KI & Automatisierung": [
-    "LLM-API-Integration (OpenAI, Anthropic, Google Gemini)",
-    "Model Context Protocol (MCP)",
+  Frontend: ["React", "React Router", "Tailwind CSS", "Responsive Webdesign", "Framer Motion"],
+  "Backend & APIs": ["Node.js", "Express", "REST-APIs", "JWT-Authentifizierung"],
+  Datenbanken: ["MongoDB", "MySQL"],
+  "KI-Tools & Prompting": [
     "Prompt Engineering",
-    "Agentic Workflows",
+    "KI-gestützte Entwicklung (Claude Code, GitHub Copilot, Antigravity)",
   ],
-  "CMS, Tools & Qualität": [
-    "WordPress (Elementor, Gutenberg, Custom Themes & Plugins)",
-    "Git",
-    "GitHub",
-    "GitHub Actions (CI/CD)",
+  "CMS, Tools & Methodik": [
+    "WordPress (Elementor, Plugins)",
+    "Git & GitHub",
     "Vite",
     "Linux (Shell)",
-    "Unit-Tests",
     "Jira",
+    "Scrum",
   ],
 } as const;
 
@@ -319,8 +308,8 @@ export interface LanguageEntry {
 }
 
 export const LANGUAGES: readonly LanguageEntry[] = [
-  { name: "Deutsch", level: "B2", note: "Fließend im Arbeitsalltag (zertifiziert)" },
-  { name: "Englisch", level: "B1", note: "Technische Dokumentation & Code" },
+  { name: "Deutsch", level: "B2" },
+  { name: "Englisch", level: "B1" },
   { name: "Ukrainisch", level: "Muttersprache" },
   { name: "Russisch", level: "C2", note: "Verhandlungssicher" },
   { name: "Bulgarisch", level: "B1" },
