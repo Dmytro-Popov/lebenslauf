@@ -1123,7 +1123,7 @@ html.theme-transitioning *::after {
 @media print {
   @page {
     size: A4;
-    margin: 14mm 16mm;
+    margin: 12mm 14mm;
   }
 
   html,
@@ -1133,6 +1133,7 @@ html.theme-transitioning *::after {
     color-scheme: light !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    overflow: visible !important;
     --background: #ffffff;
     --foreground: #111827;
     --card: #ffffff;
@@ -1155,9 +1156,12 @@ html.theme-transitioning *::after {
     color: #111827 !important;
   }
 
+  html.lenis.lenis-stopped {
+    overflow: visible !important;
+  }
+
   .no-print,
-  .skill-sphere-wrap,
-  footer {
+  .skill-sphere-wrap {
     display: none !important;
   }
 
@@ -1168,24 +1172,27 @@ html.theme-transitioning *::after {
   }
 
   .print-section-title {
-    font-size: 10pt;
+    font-size: 9pt;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     color: #b53a1b;
-    padding-bottom: 3px;
-    margin-bottom: 8px;
+    padding-bottom: 2.5px;
+    margin-bottom: 6px;
     border-bottom: 1px solid #d4d4d8;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-resume h2,
+  .print-resume h3 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .print-link {
     color: #b53a1b;
     text-decoration: none;
-  }
-
-  .print-page-break {
-    break-before: page;
-    page-break-before: always;
   }
 
   article,
@@ -1200,14 +1207,6 @@ html.theme-transitioning *::after {
 
   .text-primary {
     color: #b53a1b !important;
-  }
-
-  .intro-sidebar,
-  .intro-tabbar,
-  .intro-readout {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 
   .reveal-card {
